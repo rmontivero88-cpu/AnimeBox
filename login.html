@@ -231,7 +231,7 @@ $('form').addEventListener('submit', async (e) => {
     } else if (view === 'register') {
       await auth.createUserWithEmailAndPassword(email, pass);
     } else {
-      await auth.sendPasswordResetEmail(email);
+      await auth.sendPasswordResetEmail(email, { url: 'https://rmontivero88-cpu.github.io/AnimeBox/login.html' });
       setMsg('Listo. Te enviamos el enlace; revisa también la carpeta de spam.', true);
       submitBtn.disabled = false;
       return;
