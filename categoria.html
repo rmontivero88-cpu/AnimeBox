@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Categoría - ShinobiTV</title>
+  <link rel="preconnect" href="https://image.tmdb.org">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    :root {
+      --color-primary:#8b5cf6;
+      --bg:#000;
+      --muted:#9a9a9a;
+      --line:rgba(255,255,255,.12);
+      --sat: var(--safe-top, env(safe-area-inset-top, 24px));
+      --pad:18px;
+    }
+    html { background:var(--bg); scrollbar-width:none; }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display:none; width:0; }
+    body { background:var(--bg); color:#fff; font-family:'Roboto',sans-serif; min-height:100vh; overflow-x:hidden; }
+    a { color:inherit; text-decoration:none; }
+    button { font:inherit; color:inherit; background:none; border:none; cursor:pointer; }
+    [hidden] { display:none !important; }
+    :focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }
+
+    /* ---- Barra superior ---- */
+    .top {
+      position:fixed; top:0; left:0; right:0; z-index:30; background:#0a0a0a;
+      padding-top:var(--sat); height:calc(var(--sat) + 56px);
+      display:flex; align-items:center; justify-content:space-between; padding-left:6px; padding-right:6px;
+    }
+    .top a { width:44px; height:44px; display:flex; align-items:center; justify-content:center; }
+    .top h1 { font-size:18px; font-weight:700; }
+    .top .material-icons, .top .material-icons-outlined { font-size:28px; }
+
+    /* ---- Portada de la categoría ---- */
+    .hero { position:relative; z-index:2; padding:calc(var(--sat) + 56px + 22px) var(--pad) 22px; } /* sin overflow:hidden: recortaba el menú de Ordenar */
+    .hero { background:#000; text-align:center; }
+    .hero-in { position:relative; z-index:1; }
+    .titulo { display:flex; align-items:center; justify-content:center; gap:14px; }
+    .titulo .material-icons { font-size:34px; color:#fff; }
+    .hero h2 { font-size:clamp(24px, 6.5vw, 30px); font-weight:700; line-height:1.1; }
+    .hero p.lema { margin:16px auto 0; font-size:16px; line-height:1.5; color:#e6e6e6; max-width:34ch; }
+    .hero-row { position:relative; display:flex; align-items:center; justify-content:space-between; margin-top:26px; text-align:left; }
+    .cuenta { font-size:14px; color:var(--muted); }
+    .orden-btn {
+      display:flex; align-items:center; gap:6px; height:38px; padding:0 14px 0 12px; border-radius:19px;
+      background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); font-size:14px; font-weight:500;
+    }
+    .orden-btn .material-icons { font-size:20px; }
+    .menu {
+      position:absolute; top:calc(100% + 6px); right:0; z-index:20; width:180px; padding:6px 0;
+      background:#161616; border:1px solid var(--line); border-radius:14px; box-shadow:0 14px 30px rgba(0,0,0,.6);
+    }
+    .menu button { display:block; width:100%; height:42px; padding:0 16px; text-align:left; font-size:16px; }
+    .menu button:active { background:rgba(255,255,255,.06); }
+
+    /* ---- Filas ---- */
+    main { padding:6px 0 calc(110px + env(safe-area-inset-bottom, 0px)); }
+    .sec { margin-top:26px; }
+    .sec-head { display:flex; align-items:center; justify-content:space-between; padding:0 var(--pad); margin-bottom:14px; }
+    .sec-head h3 { font-size:20px; font-weight:700; display:flex; align-items:center; gap:10px; }
+    .sec-head h3::before { content:""; width:4px; height:20px; border-radius:2px; background:var(--color-primary); }
+    .ver {
+      font-size:13px; font-weight:700; padding:7px 14px; border-radius:16px;
+      background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14);
+    }
+    .ver:active { opacity:.7; }
+
+    .fila {
+      display:flex; gap:12px; overflow-x:auto; padding:0 var(--pad); scrollbar-width:none;
+      scroll-snap-type:x proximity; scroll-padding-left:var(--pad); overscroll-behavior-x:contain;
+    }
+    .fila::-webkit-scrollbar { display:none; }
+    .fila::after { content:""; flex:0 0 2px; }
+
+    .item { flex:0 0 clamp(112px, 30vw, 170px); min-width:0; scroll-snap-align:start; display:block; }
+    .thumb { position:relative; aspect-ratio:2/3; border-radius:16px; overflow:hidden; background:#111; border:1px solid rgba(255,255,255,.08); transition:transform .15s; }
+    .item:active .thumb { transform:scale(.96); }
+    .thumb img { width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .25s; }
+    .thumb.ok img { opacity:1; }
+    .thumb::before {
+      content:""; position:absolute; inset:0;
+      background:linear-gradient(90deg,#111 25%,#1f1f1f 37%,#111 63%); background-size:400px 100%; animation:sh 1.3s ease-in-out infinite;
+    }
+    .thumb.ok::before { display:none; }
+    @keyframes sh { from { background-position:-400px 0; } to { background-position:400px 0; } }
+    .tipo {
+      position:absolute; left:8px; top:8px; padding:3px 8px; border-radius:10px; font-size:10px; font-weight:700;
+      letter-spacing:.4px; text-transform:uppercase; background:rgba(0,0,0,.65); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    }
+    .item h4 { margin-top:9px; font-size:14px; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    /* ---- "Ver todo": hoja que sube desde abajo ---- */
+    .hoja-fondo {
+      position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,.62); opacity:0; pointer-events:none; transition:opacity .25s;
+    }
+    .hoja-fondo.on { opacity:1; pointer-events:auto; }
+    .hoja {
+      position:fixed; left:0; right:0; bottom:0; z-index:2001; display:flex; flex-direction:column;
+      height:88vh; max-height:calc(100% - env(safe-area-inset-top, 0px) - 24px);
+      background:#0e0e12; border-radius:22px 22px 0 0; border-top:1px solid rgba(255,255,255,.12);
+      box-shadow:0 -12px 40px rgba(0,0,0,.6); transform:translateY(105%); transition:transform .32s cubic-bezier(.2,.8,.2,1);
+      visibility:hidden;
+    }
+    .hoja.on { transform:none; visibility:visible; }
+    .hoja.arrastrando { transition:none; }
+    .hoja-top { flex:none; padding:10px var(--pad) 12px; touch-action:none; }
+    .hoja-agarre { width:42px; height:4px; border-radius:2px; background:rgba(255,255,255,.28); margin:0 auto 14px; }
+    .hoja-cab { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .hoja-cab h3 { font-size:20px; font-weight:700; display:flex; align-items:center; gap:10px; min-width:0; }
+    .hoja-cab h3::before { content:""; flex:none; width:4px; height:20px; border-radius:2px; background:var(--color-primary); }
+    .hoja-cab small { font-size:13px; font-weight:400; color:var(--muted); }
+    .hoja-cerrar { flex:none; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.08); }
+    .hoja-cerrar:active { opacity:.7; }
+    .hoja-cuerpo {
+      flex:1; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+      padding:6px var(--pad) calc(28px + env(safe-area-inset-bottom, 0px));
+      display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:18px 12px; align-content:start;
+    }
+    .hoja-cuerpo .item { flex:none; }
+    body.hoja-abierta { overflow:hidden; }
+
+    .vacio { color:var(--muted); text-align:center; margin:60px var(--pad) 0; line-height:1.6; }
+
+    /* ---- Menú inferior flotante ---- */
+    .footer {
+      position:fixed; left:14px; right:14px; bottom:calc(12px + env(safe-area-inset-bottom, 0px)); height:64px; z-index:1000;
+      background:rgba(15,17,23,.82); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+      border:1px solid rgba(255,255,255,.10); border-radius:32px; box-shadow:0 10px 30px rgba(0,0,0,.55); overflow:hidden;
+    }
+    .bottom-nav { display:flex; justify-content:space-around; align-items:center; height:100%; padding:0 4px; }
+    .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:6px 0; color:#7a7f8e; font-size:11px; font-weight:500; }
+    .nav-item i { font-size:24px; }
+    .nav-item img { width:24px; height:24px; border-radius:50%; object-fit:cover; border:2px solid transparent; }
+    .nav-item.active, .nav-item.active i { color:var(--color-primary); }
+        .nav-item:active { opacity:.65; }
+
+    @media (min-width:700px) { :root { --pad:32px; } }
+    @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <a href="explorar.html#categorias" id="back" aria-label="Volver"><i class="material-icons">arrow_back</i></a>
+  <h1>Géneros</h1>
+  <span style="width:44px" aria-hidden="true"></span>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <div class="titulo">
+      <i class="material-icons" id="catIcono" aria-hidden="true">movie</i>
+      <h2 id="catNombre">Categoría</h2>
+    </div>
+    <p class="lema" id="catLema"></p>
+    <div class="hero-row">
+      <span class="cuenta" id="catCuenta"></span>
+      <button class="orden-btn" id="ordenBtn" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
+        <i class="material-icons">sort</i><span>Ordenar</span>
+      </button>
+      <div class="menu" id="menu" hidden></div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div id="filas"></div>
+  <p class="vacio" id="vacio" hidden></p>
+</main>
+
+<div class="hoja-fondo" id="hojaFondo"></div>
+<section class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hojaTitulo" aria-hidden="true">
+  <div class="hoja-top" id="hojaTop">
+    <div class="hoja-agarre" aria-hidden="true"></div>
+    <div class="hoja-cab">
+      <h3 id="hojaTitulo"></h3>
+      <button type="button" class="hoja-cerrar" id="hojaCerrar" aria-label="Cerrar"><i class="material-icons" aria-hidden="true">close</i></button>
+    </div>
+  </div>
+  <div class="hoja-cuerpo" id="hojaCuerpo"></div>
+</section>
+
+<footer class="footer">
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <a href="index.html" class="nav-item" data-page="home"><i class="material-icons-outlined" aria-hidden="true">home</i><span>Inicio</span></a>
+    <a href="explorar.html" class="nav-item active" data-page="explore" aria-current="page"><i class="material-icons-outlined" aria-hidden="true">grid_view</i><span>Explorar</span></a>
+    <a href="go:favorito" class="nav-item" data-page="favorites"><i class="material-icons-outlined" aria-hidden="true">bookmark_border</i><span>Favoritos</span></a>
+    <a href="perf.html" class="nav-item" data-page="profile"><img id="footerIconImg" src="https://archive.org/download/img-photoroom/IMG-Photoroom_thumb.jpg" alt="Perfil"><span>Perfil</span></a>
+  </nav>
+</footer>
+
+<script src="catalogo.js" onerror="window.__sinCatalogo=true"></script>
+<script>
+(function () {
+  'use strict';
+
+  // Nombre, icono y frase de cada categoría (los nombres deben coincidir con las etiquetas de catalogo.js)
+  var CATEGORIAS = [
+    ['Acción',               'whatshot',                 '¡Para que no extrañes tus explosiones del día!'],
+    ['Aventura',             'map',                      '¡Disfruta con los héroes y de cómo persiguen sus sueños!'],
+    ['Comedia',              'sentiment_very_satisfied', 'Ríe a carcajadas con chistes clásicos y bromas modernas sin sentido.'],
+    ['Drama',                'heart_broken',             'Hoy buscas algo más profundo, ¡algo con más sentimiento!'],
+    ['Fantasía',             'auto_fix_high',            '¡La magia y los monstruos no son nada contra los aventureros!'],
+    ['Musical',              'music_note',               'Del rock a la música clásica y pasando por el resto de géneros, ¡que comience el show!'],
+    ['Romance',              'favorite',                 '¿Quieres que tu corazón se acelere y creer en el amor? Satisface aquí tu romanticismo.'],
+    ['Ciencia ficción',      'satellite_alt',            'Tecnología, espacio, paradojas temporales, ¡hackea tus gustos con esta selección!'],
+    ['Seinen',               'style',                    '¿Tu lado más adulto también quiere algo? Pues aquí podrás encontrar con qué convencerlo.'],
+    ['Shoujo',               'menu_book',                'Ah, juventud. El primer amor, los problemas en clase, ¡la moda! Aquí las chicas lo tienen todo.'],
+    ['Shounen',              'sports_mma',               'Trabajo en equipo, el poder de la amistad, sueños que alcanzar, ¡y combates! Aquí hay de todo.'],
+    ['Recuentos de la vida', 'today',                    'La sencillez del día a día puede ser tan relajante como entretenida.'],
+    ['Deportes',             'sports_soccer',            '¡No puedes vivir sin tu pelota (o sin hacer algún tipo de ejercicio físico)! Pues entra aquí.'],
+    ['Sobrenatural',         'auto_awesome',             'Fantasmas, espíritus, posesiones, ¡y todo tipo de criaturas!'],
+    ['Thriller',             'flash_on',                 'Una estupenda selección de series que te pondrán el vello de punta y te harán gritar: "¡No entres ahí!".'],
+    ['Villanos',             'masks',                    'Tu algoritmo está corrompido. Libera tu lado oscuro.']
+  ];
+  var ORDENES = [['def', 'Predeterminado'], ['az', 'A - Z'], ['za', 'Z - A']];
+  var MAX_FILA = 5;    // títulos visibles en cada fila; el resto se ve en "Ver todo"
+  var FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513"><rect width="100%" height="100%" fill="#151515"/>' +
+    '<text x="50%" y="50%" fill="#666" font-family="sans-serif" font-size="20" text-anchor="middle">Sin imagen</text></svg>');
+
+  function slug(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  function abs(u) { u = String(u || ''); return u.charAt(0) === '/' ? 'https://image.tmdb.org/t/p/original' + u : u; }
+  function liviana(u, w) { return String(u || '').replace(/\/t\/p\/original\//, '/t/p/' + w + '/'); }
+  function mayus(t) { t = String(t || '').trim(); return t.charAt(0).toUpperCase() + t.slice(1); }
+
+  var datos = (Array.isArray(window.CATALOGO) ? window.CATALOGO : [])
+    .filter(function (it) { return it && it.titulo; })
+    .map(function (it, i) {
+      return { idx: i, titulo: String(it.titulo), tipo: it.tipo, link: it.link || '#',
+               poster: abs(it.poster), fondo: abs(it.fondo), tags: new Set((it.tags || []).map(slug)) };
+    });
+
+  var cat = slug(new URLSearchParams(location.search).get('c'));
+  var info = CATEGORIAS.filter(function (c) { return slug(c[0]) === cat; })[0];
+  var orden = 'def';
+
+  var $filas = document.getElementById('filas'), $vacio = document.getElementById('vacio');
+
+  function ordenar(arr) {
+    var a = arr.slice();
+    a.sort(function (x, y) {
+      if (orden === 'az') return x.titulo.localeCompare(y.titulo, 'es');
+      if (orden === 'za') return y.titulo.localeCompare(x.titulo, 'es');
+      return x.idx - y.idx;
+    });
+    return a;
+  }
+
+  function tarjeta(it, i) {
+    var a = document.createElement('a'); a.className = 'item'; a.href = it.link;
+    var box = document.createElement('div'); box.className = 'thumb';
+    var img = new Image(); img.alt = ''; img.decoding = 'async'; img.width = 342; img.height = 513;
+    img.loading = i < 4 ? 'eager' : 'lazy';
+    var src = it.poster || it.fondo, paso = 0;
+    img.addEventListener('load', function () { box.classList.add('ok'); });
+    img.addEventListener('error', function () {
+      paso++;
+      if (paso === 1 && src && img.src !== src) img.src = src; else if (paso <= 2) img.src = FALLBACK; else box.classList.add('ok');
+    });
+    img.src = src ? liviana(src, 'w500') : FALLBACK;
+    box.appendChild(img);
+    if (it.tipo === 'pelicula') { var t = document.createElement('span'); t.className = 'tipo'; t.textContent = 'Película'; box.appendChild(t); }
+    var h = document.createElement('h4'); h.textContent = it.titulo;
+    a.appendChild(box); a.appendChild(h);
+    return a;
+  }
+
+  function fila(titulo, lista) {
+    if (!lista.length) return null;
+    var sec = document.createElement('section'); sec.className = 'sec';
+    var head = document.createElement('div'); head.className = 'sec-head';
+    var h3 = document.createElement('h3'); h3.textContent = titulo; head.appendChild(h3);
+    var f = document.createElement('div'); f.className = 'fila';
+    lista.slice(0, MAX_FILA).forEach(function (it, i) { f.appendChild(tarjeta(it, i)); });
+    if (lista.length > MAX_FILA) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'ver'; b.textContent = 'Ver todo';
+      b.addEventListener('click', function () { abrirHoja(titulo, lista); });
+      head.appendChild(b);
+    }
+    sec.appendChild(head); sec.appendChild(f);
+    return sec;
+  }
+
+  // ---- "Ver todo": hoja que sube desde abajo ----
+  var $hoja = document.getElementById('hoja'), $hojaFondo = document.getElementById('hojaFondo');
+  var $hojaCuerpo = document.getElementById('hojaCuerpo'), $hojaTitulo = document.getElementById('hojaTitulo');
+  var hojaAbierta = false;
+
+  function abrirHoja(titulo, lista) {
+    $hojaTitulo.textContent = '';
+    $hojaTitulo.appendChild(document.createTextNode(titulo + ' '));
+    var n = document.createElement('small'); n.textContent = lista.length + ' títulos'; $hojaTitulo.appendChild(n);
+    $hojaCuerpo.textContent = ''; $hojaCuerpo.scrollTop = 0;
+    lista.forEach(function (it, i) { $hojaCuerpo.appendChild(tarjeta(it, i)); });
+    hojaAbierta = true;
+    document.body.classList.add('hoja-abierta');
+    $hojaFondo.classList.add('on'); $hoja.classList.add('on'); $hoja.setAttribute('aria-hidden', 'false');
+    try { history.pushState({ hoja: 1 }, ''); } catch (_) {}   // el botón Atrás del teléfono cierra la hoja
+    setTimeout(function () { document.getElementById('hojaCerrar').focus({ preventScroll: true }); }, 340);
+  }
+  function cerrarHoja(porAtras) {
+    if (!hojaAbierta) return;
+    hojaAbierta = false;
+    document.body.classList.remove('hoja-abierta');
+    $hojaFondo.classList.remove('on'); $hoja.classList.remove('on', 'arrastrando'); $hoja.style.transform = '';
+    $hoja.setAttribute('aria-hidden', 'true');
+    if (!porAtras && history.state && history.state.hoja) { try { history.back(); } catch (_) {} }
+  }
+  document.getElementById('hojaCerrar').addEventListener('click', function () { cerrarHoja(); });
+  $hojaFondo.addEventListener('click', function () { cerrarHoja(); });
+  window.addEventListener('popstate', function () { cerrarHoja(true); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarHoja(); });
+
+  // Arrastrar hacia abajo desde la parte de arriba de la hoja para cerrarla
+  (function () {
+    var top = document.getElementById('hojaTop'), y0 = null, dy = 0;
+    top.addEventListener('pointerdown', function (e) { if (e.target.closest('.hoja-cerrar')) return; y0 = e.clientY; dy = 0; $hoja.classList.add('arrastrando'); try { top.setPointerCapture(e.pointerId); } catch (_) {} });
+    top.addEventListener('pointermove', function (e) {
+      if (y0 === null) return;
+      dy = Math.max(0, e.clientY - y0); $hoja.style.transform = 'translateY(' + dy + 'px)';
+    });
+    function fin() {
+      if (y0 === null) return;
+      var cierra = dy > 90; y0 = null; $hoja.classList.remove('arrastrando');
+      if (cierra) cerrarHoja(); else $hoja.style.transform = '';
+    }
+    top.addEventListener('pointerup', fin); top.addEventListener('pointercancel', fin);
+  })();
+
+  function render() {
+    var lista = datos.filter(function (it) { return !cat || it.tags.has(cat); });
+    document.getElementById('catNombre').textContent = info ? info[0] : (cat ? mayus(cat.replace(/-/g, ' ')) : 'Todo el catálogo');
+    document.title = document.getElementById('catNombre').textContent + ' - ShinobiTV';
+    document.getElementById('catIcono').textContent = info ? info[1] : 'movie';
+    document.getElementById('catLema').textContent = info ? info[2] : 'Descubre los títulos de esta categoría.';
+    document.getElementById('catCuenta').textContent = lista.length + (lista.length === 1 ? ' título' : ' títulos');
+
+    $filas.textContent = '';
+    $vacio.hidden = lista.length > 0;
+    $vacio.textContent = (window.__sinCatalogo || !datos.length)
+      ? 'No se pudo cargar el catálogo. Revisa que catalogo.js esté junto a esta página.'
+      : 'Todavía no hay títulos en esta categoría.';
+    if (!lista.length) return;
+
+    var filas = [];
+    var muchos = lista.length > 6;
+    if (muchos) {
+      filas.push(['Popular', ordenar(lista)]);
+      filas.push(['Nuevo', lista.slice().sort(function (x, y) { return y.idx - x.idx; })]);
+    }
+    filas.push(['Películas', ordenar(lista.filter(function (it) { return it.tipo === 'pelicula'; }))]);
+    filas.push(['Series',    ordenar(lista.filter(function (it) { return it.tipo !== 'pelicula'; }))]);
+    // Otras categorías que comparten títulos con esta (como "Aventura" dentro de "Acción")
+    var rel = 0;
+    CATEGORIAS.forEach(function (c) {
+      var k = slug(c[0]); if (k === cat || rel >= 3) return;
+      var l = lista.filter(function (it) { return it.tags.has(k); });
+      if (l.length && l.length < lista.length) { filas.push([c[0], ordenar(l)]); rel++; }
+    });
+    filas.forEach(function (f) { var el = fila(f[0], f[1]); if (el) $filas.appendChild(el); });
+  }
+
+  // ---- Ordenar ----
+  var $btn = document.getElementById('ordenBtn'), $menu = document.getElementById('menu');
+  function pintarMenu() {
+    $menu.textContent = '';
+    ORDENES.forEach(function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.dataset.v = o[0];
+      b.textContent = (o[0] === orden ? '\u2714 ' : '') + o[1]; $menu.appendChild(b);
+    });
+  }
+  function abrir(v) { $menu.hidden = !v; $btn.setAttribute('aria-expanded', v); }
+  $btn.addEventListener('click', function (e) { e.stopPropagation(); abrir($menu.hidden); });
+  $menu.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    orden = b.dataset.v; pintarMenu(); abrir(false); render();
+  });
+  document.addEventListener('click', function (e) { if (!$menu.hidden && !$menu.contains(e.target)) abrir(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') abrir(false); });
+
+  // Volver: al historial si existe; si no, a Explorar > Categorías
+  document.getElementById('back').addEventListener('click', function (e) {
+    if (history.length > 1) { e.preventDefault(); history.back(); }
+  });
+  try { var p = localStorage.getItem('profileImage'); if (p) document.getElementById('footerIconImg').src = p; } catch (_) {}
+
+  pintarMenu();
+  render();
+})();
+</script>
+</body>
+</html>

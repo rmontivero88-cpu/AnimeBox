@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Perfil de Usuario</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script>
+    /* Imágenes guardadas: se leen y precargan antes de pintar para que no aparezca la predeterminada */
+    (function () {
+        var g = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        var pf = g('profileImage'), bg = g('backgroundImage');
+        window.__img = {
+            profile:    pf || 'https://od.lk/s/MjdfNjc2MzAwNTFf/1774674207062.png',
+            background: bg || 'https://od.lk/s/M18zMTAzMjk4MTNf/dLB5ai0.webp',
+            footer:     pf || 'https://archive.org/download/img-photoroom/IMG-Photoroom_thumb.jpg'
+        };
+        [window.__img.background, window.__img.profile].forEach(function (u) {
+            var l = document.createElement('link');
+            l.rel = 'preload'; l.as = 'image'; l.href = u;
+            document.head.appendChild(l);
+        });
+    })();
+    </script>
+</head>
+<style>
+    :root {
+        --bg: #000000;
+        --bg2: #111114;
+        --surface:rgba(255,255,255,0.04);
+        --border: rgba(255,255,255,0.08);
+        --accent: #ff7b0f;
+        --text: #ffffff;
+        --text2: rgba(255,255,255,0.5);
+        --text3: rgba(255,255,255,0.60);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+        --safe-top: env(safe-area-inset-top, 0px);
+        --footer-height: 86px;
+        --color-primary: #8b5cf6;
+        --transition-speed: 0.3s;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; background:transparent; }
+* { outline: none; -webkit-tap-highlight-color: transparent; }
+    body {
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: 'Sora', Arial, sans-serif;
+        margin: 0; padding: 0;
+        overflow-x: hidden;
+        padding-bottom: var(--footer-height);
+    }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    html, body { overscroll-behavior: none; }
+    body.panel-open { overflow: hidden; }
+
+    .hero-wrap {
+        position:relative; width:100%; height:370px;
+        overflow:hidden; background:#1a1a1f;
+        display:flex; flex-direction:column;
+    }
+    .background-image {
+        position:absolute; inset:0; width:100%; height:100%;
+        object-fit:cover; transform:scale(1.05);
+        transition:transform 8s ease-out; z-index:0;
+    }
+    .background-gradient {
+        position: absolute; inset: 0;
+        background: linear-gradient(
+            to bottom,
+            rgba(0,0,0,0)    0%,
+            rgba(0,0,0,0.04) 15%,
+            rgba(0,0,0,0.12) 30%,
+            rgba(0,0,0,0.28) 45%,
+            rgba(0,0,0,0.52) 60%,
+            rgba(0,0,0,0.76) 75%,
+            rgba(0,0,0,0.92) 88%,
+            #000000          100%
+        );
+        z-index: 1;
+    }
+    .profile-section {
+        position:absolute; bottom:0; left:0; right:0;
+        display:flex; flex-direction:column;
+        align-items:center; z-index:2; padding-bottom:22px;
+    }
+    .profile-avatar-wrap { position:relative; width:110px; height:110px; cursor:pointer; }
+    .profile-avatar-wrap:active .profile-image { transform:scale(0.93); opacity:0.85; }
+    
+    .profile-image {
+        width:110px; height:110px; border-radius:50%; object-fit:cover;
+        border:3px solid rgba(255,255,255,0.9);
+        box-shadow:0 8px 32px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.1);
+        transition:transform 0.25s ease, opacity 0.25s ease;
+    }
+    .avatar-edit-hint {
+        position:absolute; bottom:2px; right:2px;
+        width:28px; height:28px; border-radius:50%;
+        background:var(--accent); border:2px solid var(--bg);
+        display:flex; align-items:center; justify-content:center;
+        opacity:0; transform:scale(0.7);
+        transition:opacity 0.25s, transform 0.25s; pointer-events:none;
+    }
+    .avatar-edit-hint .material-icons { font-size:14px; color:#fff; }
+   
+    .user-name {
+        margin-top:15px; font-size:1.15em; font-weight:700;
+        letter-spacing:0.01em; text-align:center; color:var(--text); min-height:1.4em;
+    }
+    .user-name:empty::before { content: 'Nombre del Usuario'; color: var(--text3); }
+
+    .menu-section { margin:16px 16px 0; }
+    .menu-group {
+        background:rgba(255,255,255,0.04) !important; border:1px solid var(--border);
+        border-radius:18px; overflow:hidden; margin-bottom:12px;
+    }
+    .menu-item {
+        display:flex; align-items:center; gap:14px; width:100%;
+        color:var(--text); border:none; border-bottom:1px solid var(--border);
+        padding:15px 16px; font-size:14px; font-family:'Sora',Arial,sans-serif;
+        font-weight:500; background:none; cursor:pointer; text-align:left;
+        text-decoration:none; position:relative; overflow:hidden;
+        transition:background 0.18s, transform 0.12s; -webkit-tap-highlight-color:transparent;
+    }
+    .menu-item:last-child { border-bottom:none; }
+    .menu-item:active { background:rgba(255,255,255,0.07); transform:scale(0.98); }
+    .menu-item-icon {
+        width:36px; height:36px; border-radius:10px;
+        display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .menu-item-icon .material-icons { font-size:18px; }
+    .menu-item-text { flex:1; }
+    .item-title { display:block; font-size:14px; font-weight:600; color:var(--text); }
+    .item-sub { display:block; font-size:11px; color:var(--text3); margin-top:1px; }
+    .menu-item .arrow { font-size:18px; color:var(--text3); transition:transform 0.18s; }
+    .menu-item:active .arrow { transform:translateX(3px); }
+    .menu-item .ripple {
+        position:absolute; border-radius:50%; pointer-events:none;
+        background:rgba(255,255,255,0.1); transform:scale(0);
+        animation:rippleAnim 0.5s linear forwards;
+        width:10px; height:10px; margin-top:-5px; margin-left:-5px;
+    }
+    @keyframes rippleAnim { to { transform:scale(35); opacity:0; } }
+
+    .icon-orange { background:rgba(255,87,34,0.12); border:1px solid rgba(255,87,34,0.2); }
+    .icon-orange .material-icons { color:#ff6b35; }
+    .icon-blue { background:rgba(33,150,243,0.12); border:1px solid rgba(33,150,243,0.2); }
+    .icon-blue .material-icons { color:#42a5f5; }
+    .icon-teal { background:rgba(0,188,212,0.12); border:1px solid rgba(0,188,212,0.2); }
+    .icon-teal .material-icons { color:#26c6da; }
+    .icon-green { background:rgba(76,175,80,0.12); border:1px solid rgba(76,175,80,0.2); }
+    .icon-green .material-icons { color:#66bb6a; }
+    .icon-red { background:rgba(244,67,54,0.12); border:1px solid rgba(244,67,54,0.2); }
+    .icon-red .material-icons { color:#ef5350; }
+    .icon-purple { background:rgba(156,39,176,0.12); border:1px solid rgba(156,39,176,0.2); }
+    .icon-purple .material-icons { color:#ab47bc; }
+    .icon-danger { background:rgba(244,67,54,0.08); border:1px solid rgba(244,67,54,0.15); }
+    .icon-danger .material-icons { color:#f44336; }
+    .menu-item.item-danger .item-title { color:#f44336; }
+
+    .edit-profile-section {
+        position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh;
+        background: var(--bg); color: var(--text); z-index: 500;
+        overflow-y: auto; -webkit-overflow-scrolling: touch;
+        transform: translateX(100%); opacity: 0;
+        transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.25s ease;
+        will-change: transform, opacity;
+    }
+    .edit-profile-section.visible { transform: translateX(0); opacity: 1; pointer-events: all; }
+
+    .edit-panel-header {
+        position:sticky; top:0; z-index:10;
+        display:flex; align-items:center; justify-content:space-between;
+        padding: calc(16px + var(--safe-top)) 18px 16px;
+        background:rgba(13,13,15,0.96); backdrop-filter:blur(20px);
+        border-bottom:1px solid var(--border);
+    }
+    .edit-panel-header .back-btn {
+        width:36px; height:36px; border-radius:50%;
+        background:var(--surface); border:1px solid var(--border);
+        cursor:pointer; display:flex; align-items:center; justify-content:center;
+        color:var(--text); transition:background 0.2s;
+        -webkit-tap-highlight-color:transparent; flex-shrink:0;
+    }
+    .edit-panel-header .back-btn:active { background:rgba(255,255,255,0.14); }
+    .edit-panel-header .back-btn .material-icons { font-size:20px; }
+    .edit-panel-header h2 { font-size:16px; font-weight:700; }
+    .edit-panel-header .header-spacer { width:36px; height:36px; flex-shrink:0; }
+
+    .editable-background-container { position:relative; width:100%; height:200px; overflow:hidden; }
+    .editable-background { width:100%; height:100%; object-fit:cover; }
+    .editable-background-gradient {
+        position:absolute; inset:0;
+        background:linear-gradient(to bottom,transparent,rgba(13,13,15,0.95)); z-index:1;
+    }
+    .edit-icon-background {
+        position:absolute; top:12px; right:12px; font-size:18px;
+        background:#fff; border-radius:50%; padding:6px; cursor:pointer; color:#000; z-index:2;
+        box-shadow:0 2px 8px rgba(0,0,0,0.4);
+    }
+    .editable-profile-container {
+        position:relative; display:flex; flex-direction:column;
+        justify-content:center; align-items:center; margin-top:-60px; z-index:2;
+    }
+    .editable-profile {
+        width:100px; height:100px; border-radius:50%; object-fit:cover;
+        border:3px solid #fff; box-shadow:0 4px 20px rgba(0,0,0,0.5);
+        z-index:2; margin-bottom:16px;
+    }
+    .edit-icon-profile {
+        position:absolute; bottom:20px; right:calc(50% - 68px);
+        font-size:16px; background:#fff; border-radius:50%; padding:4px;
+        cursor:pointer; color:#000; z-index:3; box-shadow:0 2px 8px rgba(0,0,0,0.4);
+    }
+    .username-edit-container {
+        display:flex; flex-direction:column; align-items:flex-start;
+        margin:24px 20px 0; width:calc(100% - 40px);
+    }
+    .username-label { font-size:10px; color:var(--text3); margin-bottom:6px; letter-spacing:0.1em; text-transform:uppercase; }
+    .username-input {
+        background:transparent; color:var(--text); border:none;
+        border-bottom:1px solid rgba(255,255,255,0.2); outline:none;
+        font-size:1.1em; width:100%; font-family:'Sora',Arial,sans-serif;
+        padding-bottom:8px; transition:border-color 0.3s;
+    }
+    .username-input:focus { border-bottom:1px solid var(--accent); }
+    .username-meta { display:flex; justify-content:space-between; align-items:center; margin-top:6px; width:100%; }
+    .username-error { font-size:11px; color:#f44336; display:none; }
+    .username-error.show { display:block; }
+    .username-counter { font-size:11px; color:var(--text3); margin-left:auto; transition:color 0.2s; }
+    .username-counter.at-limit { color:#f44336; font-weight:700; }
+
+    .save-button {
+        display:flex; align-items:center; justify-content:center; gap:8px;
+        width:calc(100% - 32px); padding:15px;
+        background:transparent; color:#fff; border:1px solid rgba(255,255,255,0.2);
+        font-size:1em; font-family:'Sora',Arial,sans-serif; font-weight:600;
+        cursor:not-allowed; margin:24px 16px;
+        margin-bottom:calc(24px + var(--safe-bottom));
+        border-radius:14px; opacity:0.4; transition:all 0.25s ease;
+    }
+    .save-button.active {
+        background:var(--accent); border-color:var(--accent);
+        color:#fff; cursor:pointer; opacity:1;
+        box-shadow:0 4px 20px rgba(255,87,34,0.35);
+    }
+    .save-button.saved {
+        background:#2e7d32; border-color:#2e7d32;
+        color:#fff; cursor:default; opacity:1;
+        box-shadow:0 4px 20px rgba(46,125,50,0.35);
+    }
+    .save-check {
+        display:inline-block; opacity:0; transform:scale(0) rotate(-20deg);
+        transition:opacity 0.2s, transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+        font-size:18px; line-height:1;
+    }
+    .save-button.saved .save-check { opacity:1; transform:scale(1) rotate(0deg); }
+
+    .selection-modal {
+        display:none; position:fixed; top:0; left:0;
+        width:100%; height:100%; height:100dvh;
+        background:var(--bg); color:var(--text);
+        z-index:600; overflow-y:auto;
+    }
+    .selection-modal.visible { display:block; }
+
+    .modal-header {
+        position:sticky; top:0; background:rgba(13,13,15,0.96);
+        backdrop-filter:blur(20px); z-index:10;
+        display:flex; align-items:center; justify-content:space-between;
+        padding: calc(16px + var(--safe-top)) 20px 16px; border-bottom:1px solid var(--border);
+    }
+    .modal-header .back-icon { font-size:24px; cursor:pointer; color:var(--text); }
+    .modal-header-title { font-size:15px; font-weight:700; }
+    .ready-button {
+        background:var(--accent); color:#fff; padding:8px 16px;
+        border:none; border-radius:20px; cursor:pointer; font-size:13px;
+        font-weight:600; font-family:'Sora',Arial,sans-serif;
+    }
+
+    .modal-preview-hero { position:relative; width:100%; height:220px; overflow:hidden; flex-shrink:0; }
+    .modal-preview-hero .modal-preview-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .modal-preview-hero .modal-preview-gradient {
+        position:absolute; inset:0;
+        background:linear-gradient(to bottom,rgba(13,13,15,0) 0%,rgba(13,13,15,0.2) 40%,rgba(13,13,15,0.92) 100%);
+        z-index:1;
+    }
+    .modal-preview-profile {
+        position:absolute; bottom:0; left:0; right:0; z-index:2;
+        display:flex; flex-direction:column; align-items:center;
+        padding-bottom:18px; gap:8px;
+    }
+    .modal-preview-avatar {
+        width:72px; height:72px; border-radius:50%; object-fit:cover;
+        border:2.5px solid rgba(255,255,255,0.85);
+        box-shadow:0 4px 18px rgba(0,0,0,0.55);
+    }
+    .modal-preview-name {
+        font-size:13px; font-weight:700; color:#fff;
+        text-shadow:0 1px 6px rgba(0,0,0,0.7);
+        min-height:1.2em; letter-spacing:0.01em;
+        text-align:center; padding:0 16px;
+    }
+    .modal-preview-name:empty::before { content:'Nombre del Usuario'; color:rgba(255,255,255,0.35); font-weight:400; }
+    .modal-preview-badge {
+        position:absolute; top:10px; left:12px; z-index:3;
+        background:rgba(0,0,0,0.55); backdrop-filter:blur(6px);
+        border:1px solid rgba(255,255,255,0.12); border-radius:20px;
+        padding:4px 10px; font-size:10px; font-weight:600;
+        color:rgba(255,255,255,0.7); letter-spacing:0.08em; text-transform:uppercase;
+    }
+
+    .image-option {
+        width:86px; height:86px; border-radius:50%; object-fit:cover;
+        cursor:pointer; border:2px solid rgba(255,255,255,0.12); flex-shrink:0;
+        transition:transform 0.18s,border-color 0.18s,box-shadow 0.18s;
+    }
+    .image-option:active { transform:scale(0.91); }
+    .selected-image-profile { border:3px solid var(--accent) !important; box-shadow:0 0 0 2px rgba(255,87,34,0.3); filter:brightness(0.88); }
+    .image-option-background {
+        width:180px; height:90px; object-fit:cover; border-radius:12px;
+        cursor:pointer; border:2px solid rgba(255,255,255,0.08); flex-shrink:0;
+        transition:transform 0.18s,border-color 0.18s;
+    }
+    .image-option-background:active { transform:scale(0.95); }
+    .selected-image-background { border:2px solid var(--accent) !important; box-shadow:0 0 0 2px rgba(255,87,34,0.25); }
+  .images-grid-background { display:grid; grid-template-columns:repeat(2,180px); gap:12px; justify-content:center; padding:20px 16px 40px; }
+
+
+    /* ── Skeleton loader (shimmer) mientras cargan las miniaturas ── */
+    @keyframes img-shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+    .img-loading {
+        background-color: #111;
+        background-image: linear-gradient(90deg, #111 25%, #232323 37%, #111 63%);
+        background-size: 400px 100%;
+        animation: img-shimmer 1.4s ease-in-out infinite;
+    }
+
+    .cat-section { margin-bottom:26px; }
+    .cat-label { font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--text3); padding:0 18px 10px; display:block; }
+    .cat-section.empty { display:none; }
+    .cat-fade-wrap { position:relative; }
+    .cat-fade-wrap::after { content:''; position:absolute; top:0; right:0; width:40px; height:100%; background:linear-gradient(to right,transparent,var(--bg)); pointer-events:none; z-index:2; }
+    .cat-row { display:flex; gap:10px; overflow-x:auto; padding:4px 18px 12px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+    .cat-row::-webkit-scrollbar { display:none; }
+    .cat-row .image-option { flex-shrink:0; }
+
+    .upload-btn-container { text-align:center; position:relative; z-index:3; margin-top:8px; }
+    #fileInput { display:none; }
+    .upload-btn {
+        background:var(--accent); color:white; padding:10px 22px;
+        border:none; border-radius:22px; cursor:pointer; font-size:13px;
+        font-weight:600; font-family:'Sora',Arial,sans-serif;
+        transition:background 0.2s,transform 0.15s; display:inline-block;
+    }
+    .upload-btn:active { transform:scale(0.96); }
+    .select-image-text { font-size:12px; color:var(--text3); margin-top:10px; }
+
+    #modalBorrarProgreso {
+        position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:99999;
+        display:flex; align-items:center; justify-content:center;
+        backdrop-filter:blur(6px); opacity:0; pointer-events:none;
+        transition:opacity 0.22s ease;
+    }
+    #modalBorrarProgreso.visible { opacity:1; pointer-events:all; }
+    .borrar-modal-box {
+        background:#000000; border:1px solid rgba(255,255,255,0.08);
+        border-radius:22px; padding:28px 24px 22px;
+        max-width:320px; width:88%; text-align:center;
+        transform:scale(0.85); transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    #modalBorrarProgreso.visible .borrar-modal-box { transform:scale(1); }
+    .borrar-modal-box h3 { font-size:17px; font-weight:700; margin-bottom:10px; color:var(--text); }
+    .borrar-modal-box p  { font-size:13px; color:var(--text2); margin-bottom:24px; line-height:1.55; }
+    .borrar-modal-btns   { display:flex; gap:10px; }
+    .borrar-modal-btns button { flex:1; padding:13px; border-radius:12px; border:none; font-size:14px; cursor:pointer; font-weight:600; font-family:'Sora',Arial,sans-serif; transition:opacity 0.15s,transform 0.12s; }
+    .borrar-modal-btns button:active { opacity:0.75; transform:scale(0.97); }
+    .btn-cancelar-borrar { background:rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--border); }
+    .btn-aceptar-borrar  { background:red; color:#fff; }
+
+    .inner-page {
+        position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh;
+        background: var(--bg); z-index: 1000; overflow-y: auto;
+        -webkit-overflow-scrolling: touch; font-family: 'Sora', Arial, sans-serif;
+        display: flex; flex-direction: column;
+        transform: translateX(100%); opacity: 0;
+        transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.25s ease;
+        will-change: transform, opacity;
+    }
+    .inner-page.open { transform: translateX(0); opacity: 1; pointer-events: all; }
+
+    .inner-header {
+        position:sticky; top:0; z-index:10;
+        display:flex; align-items:center; gap:14px; padding: calc(16px + var(--safe-top)) 18px 16px;
+        background:rgba(13,13,15,0.96); backdrop-filter:blur(20px);
+        border-bottom:1px solid var(--border); flex-shrink:0;
+    }
+    .inner-header .back-btn {
+        width:36px; height:36px; border-radius:50%;
+        background:var(--surface); border:1px solid var(--border);
+        cursor:pointer; display:flex; align-items:center; justify-content:center;
+        color:var(--text); transition:background 0.2s;
+        -webkit-tap-highlight-color:transparent; flex-shrink:0;
+    }
+    .inner-header .back-btn:active { background:rgba(255,255,255,0.14); }
+    .inner-header .back-btn .material-icons { font-size:20px; }
+    .inner-header h2 { font-size:16px; font-weight:700; color:var(--text); }
+    .inner-hero { position:relative; width:100%; height:130px; overflow:hidden; flex-shrink:0; }
+    .inner-hero-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(0.28) saturate(0.5); }
+    .inner-hero-gradient { position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,80,0,0.18) 0%,transparent 60%),linear-gradient(to bottom,transparent 40%,var(--bg) 100%); }
+    .inner-hero-icon { position:absolute; bottom:18px; left:20px; width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; }
+    .inner-hero-icon .material-icons { font-size:28px; }
+    .inner-body { padding:20px 18px calc(50px + var(--safe-bottom)); flex:1; }
+    .inner-intro { font-size:14px; color:var(--text2); line-height:1.7; margin-bottom:24px; }
+    .tv-steps-title { font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--text3); margin-bottom:16px; }
+    .tv-step { display:flex; gap:14px; align-items:flex-start; margin-bottom:20px; }
+    .tv-step-num { width:28px; height:28px; border-radius:8px; flex-shrink:0; background:rgba(255,80,0,0.1); border:1px solid rgba(255,80,0,0.28); color:#ff6b35; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:2px; }
+    .tv-step-content { flex:1; min-width:0; }
+    .tv-step-content > p { font-size:14px; color:var(--text2); line-height:1.6; margin-bottom:10px; }
+    .tv-divider { height:1px; background:var(--border); margin:22px 0; }
+    .tv-yt-label { font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--text3); margin-bottom:12px; }
+    .tv-yt-link { display:flex; align-items:center; gap:10px; background:rgba(255,0,0,0.07); border:1px solid rgba(255,0,0,0.18); border-radius:12px; padding:13px 16px; text-decoration:none; transition:background 0.2s; }
+    .tv-yt-link:active { background:rgba(255,0,0,0.13); }
+    .tv-yt-link .material-icons { color:#ff4444; font-size:22px; }
+    .tv-yt-link span { font-size:14px; color:var(--text); font-weight:500; }
+    .tv-youtube-wrap { width:100%; border-radius:14px; overflow:hidden; background:#111; aspect-ratio:16/9; border:1px solid var(--border); }
+    .tv-youtube-wrap iframe { width:100%; height:100%; border:none; display:block; }
+    .soporte-telegram-card { display:flex; align-items:center; gap:16px; background:linear-gradient(135deg,rgba(33,150,243,0.09),rgba(33,150,243,0.03)); border:1px solid rgba(33,150,243,0.2); border-radius:18px; padding:18px; margin-bottom:22px; text-decoration:none; transition:background 0.2s,transform 0.15s; -webkit-tap-highlight-color:transparent; }
+    .soporte-telegram-card:active { transform:scale(0.98); }
+    .soporte-telegram-logo { width:46px; height:46px; border-radius:12px; background:rgba(33,150,243,0.1); padding:9px; flex-shrink:0; }
+    .soporte-telegram-logo img { width:100%; height:100%; }
+    .soporte-telegram-text strong { display:block; font-size:15px; font-weight:600; color:var(--text); margin-bottom:2px; }
+    .soporte-telegram-text span { font-size:12px; color:var(--text3); }
+    .soporte-telegram-card .arrow-icon { margin-left:auto; font-size:20px; color:rgba(33,150,243,0.55); flex-shrink:0; }
+    .soporte-features-title { font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--text3); margin-bottom:12px; }
+    .inner-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:6px 18px; margin-bottom:14px; }
+    .soporte-feature-item { display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.04); }
+    .soporte-feature-item:last-child { border-bottom:none; }
+    .soporte-feature-dot { width:6px; height:6px; border-radius:50%; background:var(--accent); margin-top:8px; flex-shrink:0; }
+    .soporte-feature-item p { font-size:14px; color:var(--text2); line-height:1.6; }
+    .soporte-email-section { margin-top:22px; }
+    .soporte-email-label { font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--text3); margin-bottom:10px; }
+    .soporte-email-link { display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 16px; text-decoration:none; transition:background 0.2s; }
+    .soporte-email-link:active { background:rgba(255,255,255,0.07); }
+    .soporte-email-link .material-icons { font-size:20px; color:var(--text3); }
+    .soporte-email-link span.email-addr { font-size:14px; color:#42a5f5; }
+    .soporte-email-link .open-icon { margin-left:auto; font-size:16px; color:var(--text3); }
+    .share-intro-card { background:linear-gradient(135deg,rgba(255,80,0,0.08),rgba(255,150,50,0.03)); border:1px solid rgba(255,80,0,0.15); border-radius:18px; padding:22px; margin-bottom:24px; text-align:center; }
+    .share-intro-card .share-big-icon { font-size:38px; margin-bottom:8px; }
+    .share-intro-card p { font-size:14px; color:var(--text2); line-height:1.6; }
+    .share-options-title { font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--text3); margin-bottom:12px; }
+    .share-option { display:flex; align-items:center; gap:16px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:15px 16px; margin-bottom:10px; text-decoration:none; transition:background 0.18s,transform 0.15s; -webkit-tap-highlight-color:transparent; }
+    .share-option:active { background:rgba(255,255,255,0.07); transform:scale(0.98); }
+    .share-option-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .share-option-icon img { width:24px; height:24px; }
+    .share-option-text { flex:1; }
+    .share-option-text strong { display:block; font-size:15px; font-weight:600; color:var(--text); }
+    .share-option-text span { font-size:12px; color:var(--text3); }
+    .share-option .material-icons { font-size:18px; color:var(--text3); margin-left:auto; flex-shrink:0; }
+    .share-wa .share-option-icon { background:rgba(37,211,102,0.1); border:1px solid rgba(37,211,102,0.18); }
+    .share-tg .share-option-icon { background:rgba(33,150,243,0.1); border:1px solid rgba(33,150,243,0.18); }
+    .share-fb .share-option-icon { background:rgba(24,119,242,0.1); border:1px solid rgba(24,119,242,0.18); }
+    .policy-section { margin-bottom:24px; }
+    .policy-section-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+    .policy-section-header .material-icons { font-size:18px; color:rgba(255,80,0,0.6); }
+    .policy-section h3 { font-size:14px; font-weight:700; color:var(--text); }
+    .policy-section p { font-size:13px; color:var(--text2); line-height:1.75; padding-left:28px; }
+    .policy-divider { height:1px; background:var(--border); margin-bottom:24px; }
+
+    body,img,a,button,select,textarea { -webkit-user-select:none; -moz-user-select:none; user-select:none; }
+    a,button,select,textarea { -webkit-tap-highlight-color:transparent; }
+
+    #toast-global {
+        position:fixed; bottom:calc(var(--footer-height) + 12px); left:50%;
+        transform:translateX(-50%) translateY(10px);
+        background:rgba(22,22,26,0.96); color:var(--text);
+        padding:11px 22px; border-radius:12px; font-size:13px; font-weight:500;
+        z-index:999999; display:flex; align-items:center; gap:8px;
+        box-shadow:0 4px 20px rgba(0,0,0,0.5); border:1px solid var(--border);
+        font-family:'Sora',Arial,sans-serif;
+        transition:opacity 0.3s ease, transform 0.3s ease;
+        opacity:0; pointer-events:none; white-space:nowrap;
+    }
+    #toast-global.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    .back-btn {
+        width: 36px; height: 36px; border-radius: 50%;
+        background: var(--surface); border: 1px solid var(--border);
+        cursor: pointer; display: flex; align-items: center; justify-content: center;
+        color: var(--text); transition: background 0.2s;
+        -webkit-tap-highlight-color: transparent; flex-shrink: 0;
+    }
+    .back-btn:active { background: rgba(255,255,255,0.14); }
+    .back-btn .material-icons { font-size: 20px; }
+
+    /* ── FOOTER ── */
+    .footer {
+        position: fixed; left: 14px; right: 14px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        height: 64px;
+        z-index: 400;
+        background: rgba(15,17,23,.82);
+        -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+        border: 1px solid rgba(255,255,255,.10);
+        border-radius: 32px;
+        box-shadow: 0 10px 30px rgba(0,0,0,.55);
+        overflow: hidden;
+    }
+    .bottom-nav {
+        display: flex; justify-content: space-around; align-items: center;
+        height: 100%; padding: 0 4px;
+    }
+    .nav-item {
+        font-family: 'Roboto', sans-serif;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        color: #7a7f8e;
+        font-size: 11px; text-decoration: none;
+        flex: 1; gap: 5px;
+        position: relative;
+        transition: color 0.18s ease;
+        cursor: pointer;
+        padding: 6px 0;
+        pointer-events: all;
+    }
+    .nav-item * { pointer-events: none; }
+    .nav-item i { font-size: 24px; line-height: 1; transition: color 0.18s ease; }
+    .nav-item span {
+        font-size: 11px; font-weight: 500;
+        line-height: normal; letter-spacing: normal;
+        transition: color 0.18s ease;
+    }
+    .nav-item img {
+        width: 24px; height: 24px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        object-fit: cover;
+        transition: border-color 0.18s ease;
+    }
+    .nav-item.active,
+    .nav-item.active i,
+    .nav-item.active span { color: var(--color-primary); }
+    .nav-item.active img  { border-color: var(--color-primary); }
+    @media (hover: hover) { .nav-item:hover { color: #bbb; } }
+    .nav-item:active { opacity: 0.65; }
+</style>
+</head>
+<body oncontextmenu="return false" ondragstart="return false" onselectstart="return false">
+
+<div id="toast-global"></div>
+
+<div class="hero-wrap">
+  <img id="backgroundImage" alt="Fondo" class="background-image" loading="eager">
+  <div class="background-gradient"></div>
+  <div class="profile-section">
+    <div class="profile-avatar-wrap" title="Editar perfil">
+      <img id="profileImage" alt="Foto de perfil" class="profile-image" loading="eager">
+      <div class="avatar-edit-hint"><span class="material-icons">edit</span></div>
+    </div>
+    <p class="user-name" id="userNameDisplay"></p>
+  </div>
+</div>
+<script>
+  document.getElementById('backgroundImage').src = window.__img.background;
+  document.getElementById('profileImage').src = window.__img.profile;
+</script>
+
+<div class="menu-section">
+  <div class="menu-group">
+    <button class="menu-item" onclick="toggleEditProfile()">
+      <div class="menu-item-icon icon-orange"><span class="material-icons">person</span></div>
+      <div class="menu-item-text">
+        <span class="item-title">Editar Perfil</span>
+        <span class="item-sub">Foto, fondo y nombre</span>
+      </div>
+      <span class="material-icons arrow">chevron_right</span>
+    </button>
+  </div>
+  <div class="menu-group">
+    <button class="menu-item" onclick="openTvPage()">
+      <div class="menu-item-icon icon-teal"><span class="material-icons">cast</span></div>
+      <div class="menu-item-text">
+        <span class="item-title">Cómo transmitir a TV</span>
+        <span class="item-sub">Web Video Caster</span>
+      </div>
+      <span class="material-icons arrow">chevron_right</span>
+    </button>
+    <button class="menu-item" onclick="openSoportePage()">
+      <div class="menu-item-icon icon-blue"><span class="material-icons">support_agent</span></div>
+      <div class="menu-item-text">
+        <span class="item-title">Sugerencias y soporte</span>
+        <span class="item-sub">Telegram y correo</span>
+      </div>
+      <span class="material-icons arrow">chevron_right</span>
+    </button>
+    <button class="menu-item" onclick="openProPage()">
+      <div class="menu-item-icon icon-orange"><span class="material-icons">workspace_premium</span></div>
+      <div class="menu-item-text">
+        <span class="item-title">Obtén Versión Pro Sin Anuncios</span>
+        <span class="item-sub">Pago único · Sin suscripción</span>
+      </div>
+      <span class="material-icons arrow">chevron_right</span>
+    </button>
+    <button class="menu-item" onclick="openSharePage()">
+      <div class="menu-item-icon icon-green"><span class="material-icons">share</span></div>
+      <div class="menu-item-text">
+        <span class="item-title">Compartir App</span>
+        <span class="item-sub">WhatsApp, Telegram, Facebook</span>
+      </div>
+      <span class="material-icons arrow">chevron_right</span>
+    </button>
+  </div>
+  <div class="menu-group">
+    <button class="menu-item" onclick="confirmarBorrarProgreso()">
+      <div class="menu-item-icon icon-red"><span class="material-icons">delete_sweep</span></div>
+      <div class="menu-item-text">
+        <span class="item-title">Borrar progreso</span>
+        <span class="item-sub">Eliminar historial de reproducción</span>
+      </div>
+      <span class="material-icons arrow">chevron_right</span>
+    </button>
+    <button class="menu-item" onclick="openPrivacidadPage()">
+      <div class="menu-item-icon icon-purple"><span class="material-icons">shield</span></div>
+      <div class="menu-item-text">
+        <span class="item-title">Política de privacidad</span>
+        <span class="item-sub">Datos y contenido</span>
+      </div>
+      <span class="material-icons arrow">chevron_right</span>
+    </button>
+  </div>
+  <div class="menu-group">
+    <button class="menu-item item-danger" onclick="cerrarSesion()">
+      <div class="menu-item-icon icon-danger"><span class="material-icons">logout</span></div>
+      <div class="menu-item-text"><span class="item-title">Cerrar sesión</span></div>
+      <span class="material-icons arrow">chevron_right</span>
+    </button>
+  </div>
+</div>
+
+
+<!-- PÁGINAS INTERNAS -->
+<div id="tvPage" class="inner-page">
+  <div class="inner-header">
+    <button class="back-btn" onclick="closeTvPage()"><span class="material-icons">arrow_back</span></button>
+    <h2>Cómo transmitir a TV</h2>
+  </div>
+  <div class="inner-hero">
+    <img src="https://od.lk/s/M18zMTAzMjk4MTNf/dLB5ai0.webp" class="inner-hero-bg" alt="" loading="lazy">
+    <div class="inner-hero-gradient" style="background:linear-gradient(135deg,rgba(0,188,212,0.18) 0%,transparent 60%),linear-gradient(to bottom,transparent 40%,var(--bg) 100%);"></div>
+    <div class="inner-hero-icon" style="background:rgba(0,188,212,0.12);border:1px solid rgba(0,188,212,0.25);">
+      <span class="material-icons" style="color:#26c6da;">cast</span>
+    </div>
+  </div>
+  <div class="inner-body">
+    <p class="inner-intro">Para transmitir a tu TV necesitás la app <strong style="color:#fff;">Web Video Caster</strong>. Seguí estos pasos:</p>
+    <p class="tv-steps-title">Pasos para conectar</p>
+    <div class="tv-step"><div class="tv-step-num">1</div><div class="tv-step-content"><p>Descargá <strong style="color:#fff;">Web Video Caster</strong> en tu Android desde <a href="market://details?id=com.instantbits.cast.webvideo" style="color:#42a5f5;text-decoration:none;">Google Play Store</a>.</p></div></div>
+    <div class="tv-step"><div class="tv-step-num">2</div><div class="tv-step-content"><p>Descargá <strong style="color:#fff;">Web Video Caster Receiver</strong> en tu TV desde la tienda de aplicaciones.</p></div></div>
+    <div class="tv-step"><div class="tv-step-num">3</div><div class="tv-step-content"><p>Abrí ambas apps y sincronizalas siguiendo las instrucciones de la app móvil.</p></div></div>
+    <div class="tv-divider"></div>
+    <a href="intent://www.youtube.com/watch?v=hjhJTU76V64#Intent;package=com.google.android.youtube;scheme=https;end" class="tv-yt-link" style="margin-bottom:20px;">
+      <span class="material-icons">play_circle</span><span>Ver tutorial en YouTube</span>
+      <span class="material-icons" style="margin-left:auto;font-size:16px;">open_in_new</span>
+    </a>
+    <p class="tv-yt-label" style="margin-top:30px;">Como transmitir desde la app a la TV</p>
+    <div class="tv-youtube-wrap">
+      <iframe src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+    </div>
+  </div>
+</div>
+
+<div id="soportePage" class="inner-page">
+  <div class="inner-header">
+    <button class="back-btn" onclick="closeSoportePage()"><span class="material-icons">arrow_back</span></button>
+    <h2>Sugerencias y soporte</h2>
+  </div>
+  <div class="inner-hero">
+    <img src="https://od.lk/s/M18zMTAzMjk4MTNf/dLB5ai0.webp" class="inner-hero-bg" alt="" loading="lazy">
+    <div class="inner-hero-gradient" style="background:linear-gradient(135deg,rgba(33,150,243,0.18) 0%,transparent 60%),linear-gradient(to bottom,transparent 40%,var(--bg) 100%);"></div>
+    <div class="inner-hero-icon" style="background:rgba(33,150,243,0.12);border:1px solid rgba(33,150,243,0.22);">
+      <span class="material-icons" style="color:#42a5f5;">support_agent</span>
+    </div>
+  </div>
+  <div class="inner-body">
+    <p class="inner-intro">¿Tenés dudas o querés sugerir contenido? Unite al canal de Telegram o escribinos por correo.</p>
+    <a href="https://t.me/ninjaplusapp" target="_blank" class="soporte-telegram-card">
+      <div class="soporte-telegram-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Telegram" loading="lazy"></div>
+      <div class="soporte-telegram-text"><strong>Canal de Telegram</strong><span>Soporte y novedades</span></div>
+      <span class="material-icons arrow-icon">chevron_right</span>
+    </a>
+    <p class="soporte-features-title">En el canal podés</p>
+    <div class="inner-card">
+      <div class="soporte-feature-item"><div class="soporte-feature-dot"></div><p>Compartir tus dudas o sugerencias de contenido.</p></div>
+      <div class="soporte-feature-item"><div class="soporte-feature-dot"></div><p>Informar si algo no se muestra o no funciona.</p></div>
+      <div class="soporte-feature-item"><div class="soporte-feature-dot"></div><p>Recibir ayuda con cualquier inconveniente.</p></div>
+    </div>
+    <div class="soporte-email-section">
+      <p class="soporte-email-label">Contacto por correo</p>
+      <a href="mailto:ninjaplusapp@gmail.com" class="soporte-email-link">
+        <span class="material-icons">mail_outline</span>
+        <span class="email-addr">ninjaplusapp@gmail.com</span>
+        <span class="material-icons open-icon">open_in_new</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div id="proPage" class="inner-page">
+  <div class="inner-header">
+    <button class="back-btn" onclick="closeProPage()"><span class="material-icons">arrow_back</span></button>
+    <h2>Obtén Versión Pro</h2>
+  </div>
+  <div class="inner-hero">
+    <img src="https://od.lk/s/M18zMTAzMjk4MTNf/dLB5ai0.webp" class="inner-hero-bg" alt="" loading="lazy">
+    <div class="inner-hero-gradient" style="background:linear-gradient(135deg,rgba(255,87,34,0.22) 0%,transparent 60%),linear-gradient(to bottom,transparent 40%,var(--bg) 100%);"></div>
+    <div class="inner-hero-icon" style="background:rgba(255,87,34,0.12);border:1px solid rgba(255,87,34,0.25);">
+      <span class="material-icons" style="color:#FF5722;">workspace_premium</span>
+    </div>
+  </div>
+  <div class="inner-body">
+    <div style="background:linear-gradient(135deg,rgba(255,87,34,0.12),rgba(255,150,50,0.04));border:1px solid rgba(255,87,34,0.2);border-radius:18px;padding:22px;margin-bottom:24px;text-align:center;">
+      <div style="font-size:36px;margin-bottom:6px;">⭐</div>
+      <p style="font-size:15px;font-weight:700;color:#fff;margin-bottom:6px;">¡Disfruta sin interrupciones!</p>
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;">Accedé a todas las funciones de la app sin anuncios, con experiencia premium y soporte prioritario.</p>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <p style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Precio</p>
+        <p style="font-size:26px;font-weight:700;color:#fff;">$5 <span style="font-size:14px;font-weight:400;color:var(--text3);">USD</span></p>
+      </div>
+      <div style="background:rgba(255,87,34,0.1);border:1px solid rgba(255,87,34,0.2);border-radius:10px;padding:8px 14px;">
+        <p style="font-size:12px;font-weight:600;color:#ff6b35;">Pago único</p>
+        <p style="font-size:10px;color:var(--text3);margin-top:2px;">Sin suscripción</p>
+      </div>
+    </div>
+    <p style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text3);margin-bottom:12px;">Incluye</p>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:6px 18px;margin-bottom:24px;">
+      <div style="display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,0.04);"><span class="material-icons" style="font-size:18px;color:#ff6b35;">block</span><p style="font-size:14px;color:var(--text2);">Sin anuncios en toda la app</p></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,0.04);"><span class="material-icons" style="font-size:18px;color:#ff6b35;">all_inclusive</span><p style="font-size:14px;color:var(--text2);">Acceso completo a todo el contenido</p></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,0.04);"><span class="material-icons" style="font-size:18px;color:#ff6b35;">support_agent</span><p style="font-size:14px;color:var(--text2);">Soporte prioritario</p></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:13px 0;"><span class="material-icons" style="font-size:18px;color:#ff6b35;">currency_exchange</span><p style="font-size:14px;color:var(--text2);">Pago único, sin renovaciones</p></div>
+    </div>
+    <a href="http://action_noads" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;background:var(--accent);border:none;border-radius:14px;color:#fff;font-size:15px;font-family:'Sora',Arial,sans-serif;font-weight:700;text-decoration:none;margin-bottom:14px;box-shadow:0 4px 20px rgba(255,87,34,0.4);-webkit-tap-highlight-color:transparent;" onclick="haptic(30)">
+      <span class="material-icons" style="font-size:20px;">workspace_premium</span>Obtener Versión Pro
+    </a>
+    <div style="display:flex;align-items:center;gap:12px;margin:20px 0;">
+      <div style="flex:1;height:1px;background:var(--border);"></div>
+      <p style="font-size:11px;color:var(--text3);">o si querés apoyar el proyecto</p>
+      <div style="flex:1;height:1px;background:var(--border);"></div>
+    </div>
+    <a href="https://www.paypal.me/RamiroMontivero342" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:15px;background:rgba(33,150,243,0.12);border:1px solid rgba(33,150,243,0.25);border-radius:14px;color:#42a5f5;font-size:15px;font-family:'Sora',Arial,sans-serif;font-weight:600;text-decoration:none;margin-bottom:24px;-webkit-tap-highlight-color:transparent;" onclick="haptic(30)">
+
+      <span class="material-icons" style="font-size:20px;">favorite</span>Apoya Ninja Plus
+
+    </a>
+
+    <p style="font-size:12px;color:var(--text3);text-align:center;line-height:1.6;margin-bottom:25px;">¡Gracias por tu interés en la versión Pro!<br>Estamos aquí para ayudarte.</p>
+  </div>
+</div>
+
+<div id="sharePage" class="inner-page">
+  <div class="inner-header">
+    <button class="back-btn" onclick="closeSharePage()"><span class="material-icons">arrow_back</span></button>
+    <h2>Compartir App</h2>
+  </div>
+  <div class="inner-hero">
+    <img src="https://od.lk/s/M18zMTAzMjk4MTNf/dLB5ai0.webp" class="inner-hero-bg" alt="" loading="lazy">
+    <div class="inner-hero-gradient" style="background:linear-gradient(135deg,rgba(100,220,130,0.14) 0%,transparent 60%),linear-gradient(to bottom,transparent 40%,var(--bg) 100%);"></div>
+    <div class="inner-hero-icon" style="background:rgba(100,220,130,0.1);border:1px solid rgba(100,220,130,0.18);">
+      <span class="material-icons" style="color:#66bb6a;">share</span>
+    </div>
+  </div>
+  <div class="inner-body">
+    <div class="share-intro-card"><div class="share-big-icon">🎌</div><p>Comparte la app Ninja Plus con amigos y familiares para que disfruten del camino ninja.</p></div>
+    <p class="share-options-title">Comparte la app por:</p>
+    <a href="https://wa.me/?text=¡Echa%20un%20vistazo%20a%20Dragon%20Plus%20App!%20Es%20increíble:%20https://www.droidstore.tk/2024/12/dragon-plus.html" target="_blank" class="share-option share-wa">
+      <div class="share-option-icon"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" loading="lazy"></div>
+      <div class="share-option-text"><strong>WhatsApp</strong><span>Enviar a un contacto o grupo</span></div>
+      <span class="material-icons">chevron_right</span>
+    </a>
+    <a href="https://t.me/share/url?url=https://www.droidstore.tk/2024/12/dragon-plus.html&text=🔥%20¡Echa%20un%20vistazo%20a%20Dragon%20Plus%20App!" target="_blank" class="share-option share-tg">
+      <div class="share-option-icon"><img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Telegram" loading="lazy"></div>
+      <div class="share-option-text"><strong>Telegram</strong><span>Compartir con tus contactos</span></div>
+      <span class="material-icons">chevron_right</span>
+    </a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u=https://www.droidstore.tk/2024/12/dragon-plus.html" target="_blank" class="share-option share-fb">
+      <div class="share-option-icon"><img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg" alt="Facebook" loading="lazy"></div>
+      <div class="share-option-text"><strong>Facebook</strong><span>Compartir en tu perfil</span></div>
+      <span class="material-icons">chevron_right</span>
+    </a>
+  </div>
+</div>
+
+<div id="privacidadPage" class="inner-page">
+  <div class="inner-header">
+    <button class="back-btn" onclick="closePrivacidadPage()"><span class="material-icons">arrow_back</span></button>
+    <h2>Política de privacidad</h2>
+  </div>
+  <div class="inner-hero">
+    <img src="https://od.lk/s/M18zMTAzMjk4MTNf/dLB5ai0.webp" class="inner-hero-bg" alt="" loading="lazy">
+    <div class="inner-hero-gradient" style="background:linear-gradient(135deg,rgba(180,100,255,0.14) 0%,transparent 60%),linear-gradient(to bottom,transparent 40%,var(--bg) 100%);"></div>
+    <div class="inner-hero-icon" style="background:rgba(180,100,255,0.1);border:1px solid rgba(180,100,255,0.2);">
+      <span class="material-icons" style="color:#ab47bc;">shield</span>
+    </div>
+  </div>
+  <div class="inner-body">
+    <p class="inner-intro">Política de privacidad y contenido de la aplicación.</p>
+    <div class="policy-section"><div class="policy-section-header"><span class="material-icons">person_off</span><h3>Datos personales</h3></div><p>La app no recoge ningún dato de carácter personal del usuario como nombre, fotografías o localización.</p></div>
+    <div class="policy-divider"></div>
+    <div class="policy-section"><div class="policy-section-header"><span class="material-icons">share</span><h3>Compartir información</h3></div><p>La app no comparte ningún dato personal con ninguna otra entidad o terceras personas.</p></div>
+    <div class="policy-divider"></div>
+    <div class="policy-section"><div class="policy-section-header"><span class="material-icons">cloud_upload</span><h3>Imágenes y videos</h3></div><p>Las imágenes y videos introducidos por el usuario son enviados al servidor de la app para ser recuperados posteriormente por el propio usuario.</p></div>
+    <div class="policy-divider"></div>
+    <div class="policy-section"><div class="policy-section-header"><span class="material-icons">ads_click</span><h3>Publicidad</h3></div><p>Permitimos que terceras compañías publiquen anuncios y recopilen cierta información anónima cuando visite nuestra aplicación.</p></div>
+  </div>
+</div>
+
+<!-- MODAL BORRAR -->
+<div id="modalBorrarProgreso">
+  <div class="borrar-modal-box">
+    <h3>¿Borrar progreso?</h3>
+    <p>Se eliminará el historial de reproducción de todas las películas y series. Esta acción no se puede deshacer.</p>
+    <div class="borrar-modal-btns">
+      <button class="btn-cancelar-borrar" onclick="cerrarModalBorrar()">Cancelar</button>
+      <button class="btn-aceptar-borrar" onclick="ejecutarBorrado()">Borrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PROFILE -->
+<section class="edit-profile-section" id="editProfileSection">
+  <div class="edit-panel-header">
+    <button class="back-btn" onclick="closeEditProfile()"><span class="material-icons">arrow_back</span></button>
+    <h2>Editar perfil</h2>
+    <div class="header-spacer"></div>
+  </div>
+  <div class="editable-background-container">
+    <img id="editableBackground" src="https://od.lk/s/M18zMTAzMjk4MTNf/dLB5ai0.webp" alt="Fondo" class="editable-background" loading="lazy">
+    <div class="editable-background-gradient"></div>
+    <span class="material-icons-outlined edit-icon-background" onclick="toggleModal('backgroundModal')">edit</span>
+  </div>
+  <div class="editable-profile-container">
+    <img id="editableProfile" src="https://od.lk/s/MjdfNjc2MzAwNTFf/1774674207062.png" alt="Foto de perfil" class="editable-profile" loading="lazy">
+    <span class="material-icons-outlined edit-icon-profile" onclick="toggleModal('profileModal')">edit</span>
+  </div>
+  <div class="username-edit-container">
+    <label for="usernameInput" class="username-label">Nombre de usuario</label>
+    <input type="text" id="usernameInput" class="username-input" placeholder="Tu nombre" maxlength="30" oninput="updateUserName()">
+    <div class="username-meta">
+      <span class="username-error" id="usernameError">Solo letras, números y espacios</span>
+      <span class="username-counter" id="usernameCounter">0/30</span>
+    </div>
+  </div>
+  <button class="save-button" id="saveButton" onclick="saveChanges()">
+    <span class="save-check"></span>
+    <span id="saveButtonText">Guardar cambios</span>
+  </button>
+</section>
+
+<!-- MODAL FONDO -->
+<div class="selection-modal" id="backgroundModal">
+  <div class="modal-header">
+    <button class="back-btn" onclick="closeModal()"><span class="material-icons">arrow_back</span></button>
+    <h3 class="modal-header-title">Imagen de fondo</h3>
+    <button class="ready-button" onclick="toggleModal('backgroundModal')">Listo</button>
+  </div>
+  <div class="modal-preview-hero">
+    <img id="bgModalPreviewBg" src="https://od.lk/s/M18zMTAzMjk4MTNf/dLB5ai0.webp" alt="Fondo" class="modal-preview-bg" loading="lazy">
+    <div class="modal-preview-gradient"></div>
+    <span class="modal-preview-badge">Vista previa</span>
+    <div class="modal-preview-profile">
+      <img id="bgModalPreviewAvatar" src="https://archive.org/download/naruto-avatar/Avatar1.jpg" alt="Avatar" class="modal-preview-avatar" loading="lazy">
+      <span class="modal-preview-name" id="bgModalPreviewName"></span>
+    </div>
+  </div>
+  <br>
+  <div class="images-grid-background">
+    <img src="https://archive.org/download/fondos_20260322/Fondo1.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo1.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo2.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo2.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo3.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo3.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo4.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo4.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo5.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo5.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo6.jpeg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo6.jpeg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo7.jpeg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo7.jpeg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo8.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo8.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo9.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo9.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo10.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo10.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo11.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo11.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo12.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo12.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo13.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo13.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo15.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo15.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo16.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo16.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo17.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo17.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo18.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo18.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo19.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo19.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo20.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo20.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo21.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo21.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo22.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo22.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo24.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo24.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo25.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo25.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo26.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo26.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo27.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo27.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo28.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo28.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo29.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo29.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo30.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo30.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo31.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo31.jpg',this)" loading="lazy">
+    <img src="https://archive.org/download/fondos_20260322/Fondo32.jpg" class="image-option-background" onclick="selectBackgroundImage('https://archive.org/download/fondos_20260322/Fondo32.jpg',this)" loading="lazy">
+  </div>
+  <br><br>
+</div>
+<!-- MODAL PERFIL -->
+<div class="selection-modal" id="profileModal">
+  <div class="modal-header">
+    <button class="back-btn" onclick="closeModal()"><span class="material-icons">arrow_back</span></button>
+    <h3 class="modal-header-title">Imagen de perfil</h3>
+    <button class="ready-button" onclick="toggleModal('profileModal')">Listo</button>
+  </div>
+  <div class="modal-preview-hero">
+    <img id="profileModalPreviewBg" src="https://od.lk/s/M18zMTAzMjk4MTNf/dLB5ai0.webp" alt="Fondo" class="modal-preview-bg" loading="lazy">
+    <div class="modal-preview-gradient"></div>
+    <span class="modal-preview-badge">Vista previa</span>
+    <div class="modal-preview-profile">
+      <img id="profileModalPreviewAvatar" src="https://archive.org/download/naruto-avatar/Avatar1.jpg" alt="Avatar" class="modal-preview-avatar" loading="lazy">
+      <span class="modal-preview-name" id="profileModalPreviewName"></span>
+    </div>
+  </div>
+  <div style="text-align:center; margin-top:18px;">
+    <div class="upload-btn-container">
+      <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)"/>
+      <label for="fileInput" class="upload-btn">Subir foto</label>
+      <p class="select-image-text">O elegí una imagen de abajo</p>
+    </div>
+  </div>
+  <br>
+  <div style="padding-bottom:100px;">
+    <div class="cat-section" id="catNaruto">
+      <span class="cat-label">Naruto</span>
+      <div class="cat-fade-wrap"><div class="cat-row">
+        <img src="https://archive.org/download/naruto-avatar/Avatar1.jpg" class="image-option" onclick="selectProfileImage('https://archive.org/download/naruto-avatar/Avatar1.jpg',this)" loading="lazy">
+        <img src="https://archive.org/download/naruto-avatar/Avatar2.jpg" class="image-option" onclick="selectProfileImage('https://archive.org/download/naruto-avatar/Avatar2.jpg',this)" loading="lazy">
+        <img src="https://archive.org/download/naruto-avatar/Avatar3.jpg" class="image-option" onclick="selectProfileImage('https://archive.org/download/naruto-avatar/Avatar3.jpg',this)" loading="lazy">
+        <img src="https://archive.org/download/naruto-avatar/Avatar4.jpg" class="image-option" onclick="selectProfileImage('https://archive.org/download/naruto-avatar/Avatar4.jpg',this)" loading="lazy">
+        <img src="https://archive.org/download/naruto-avatar/Avatar5.jpg" class="image-option" onclick="selectProfileImage('https://archive.org/download/naruto-avatar/Avatar5.jpg',this)" loading="lazy">
+        <img src="https://archive.org/download/naruto-avatar/Avatar6.jpg" class="image-option" onclick="selectProfileImage('https://archive.org/download/naruto-avatar/Avatar6.jpg',this)" loading="lazy">
+        <img src="https://archive.org/download/naruto-avatar/Avatar7.jpg" class="image-option" onclick="selectProfileImage('https://archive.org/download/naruto-avatar/Avatar7.jpg',this)" loading="lazy">
+        <img src="https://archive.org/download/naruto-avatar/Avatar8.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/naruto-avatar/Avatar8.png',this)" loading="lazy">
+        <img src="https://archive.org/download/naruto-avatar/Avatar9.jpg" class="image-option" onclick="selectProfileImage('https://archive.org/download/naruto-avatar/Avatar9.jpg',this)" loading="lazy">
+        <img src="https://archive.org/download/naruto-avatar/Avatar10.jpg" class="image-option" onclick="selectProfileImage('https://archive.org/download/naruto-avatar/Avatar10.jpg',this)" loading="lazy">
+        <img src="https://archive.org/download/naruto-avatar/Avatar11.jpg" class="image-option" onclick="selectProfileImage('https://archive.org/download/naruto-avatar/Avatar11.jpg',this)" loading="lazy">
+        <img src="https://archive.org/download/naruto-avatar/Avatar12.jpg" class="image-option" onclick="selectProfileImage('https://archive.org/download/naruto-avatar/Avatar12.jpg',this)" loading="lazy">
+      </div></div>
+    </div>
+    <div class="cat-section" id="catShippuden">
+      <span class="cat-label">Naruto Shippuden</span>
+      <div class="cat-fade-wrap"><div class="cat-row">
+        <img src="https://archive.org/download/avatar-naruto-shippuden/Avatar1.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-naruto-shippuden/Avatar1.png',this)" loading="lazy">
+        <img src="https://archive.org/download/avatar-naruto-shippuden/Avatar2.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-naruto-shippuden/Avatar2.png',this)" loading="lazy">
+        <img src="https://archive.org/download/avatar-naruto-shippuden/Avatar3.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-naruto-shippuden/Avatar3.png',this)" loading="lazy">
+        <img src="https://archive.org/download/avatar-naruto-shippuden/Avatar4.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-naruto-shippuden/Avatar4.png',this)" loading="lazy">
+        <img src="https://archive.org/download/avatar-naruto-shippuden/Avatar5.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-naruto-shippuden/Avatar5.png',this)" loading="lazy">
+        <img src="https://archive.org/download/avatar-naruto-shippuden/Avatar6.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-naruto-shippuden/Avatar6.png',this)" loading="lazy">
+        <img src="https://archive.org/download/avatar-naruto-shippuden/Avatar7.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-naruto-shippuden/Avatar7.png',this)" loading="lazy">
+        <img src="https://archive.org/download/avatar-naruto-shippuden/Avatar8.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-naruto-shippuden/Avatar8.png',this)" loading="lazy">
+        <img src="https://archive.org/download/avatar-naruto-shippuden/Avatar9.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-naruto-shippuden/Avatar9.png',this)" loading="lazy">
+        <img src="https://archive.org/download/avatar-naruto-shippuden/Avatar10.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-naruto-shippuden/Avatar10.png',this)" loading="lazy">
+        <img src="https://archive.org/download/avatar-naruto-shippuden/Avatar11.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-naruto-shippuden/Avatar11.png',this)" loading="lazy">
+        <img src="https://archive.org/download/avatar-naruto-shippuden/Avatar12.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-naruto-shippuden/Avatar12.png',this)" loading="lazy">
+        <img src="https://archive.org/download/avatar-naruto-shippuden/Avatar13.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-naruto-shippuden/Avatar13.png',this)" loading="lazy">
+        <img src="https://archive.org/download/avatar-naruto-shippuden/Avatar14.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-naruto-shippuden/Avatar14.png',this)" loading="lazy">
+      </div></div>
+    </div>
+  <div class="cat-section" id="catBoruto">
+  <span class="cat-label">Boruto</span>
+  <div class="cat-fade-wrap"><div class="cat-row">
+    <img src="https://archive.org/download/avatar-boruto/Avatar1.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-boruto/Avatar1.png',this)" loading="lazy">
+    <img src="https://archive.org/download/avatar-boruto/Avatar2.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-boruto/Avatar2.png',this)" loading="lazy">
+    <img src="https://archive.org/download/avatar-boruto/Avatar3.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-boruto/Avatar3.png',this)" loading="lazy">
+    <img src="https://archive.org/download/avatar-boruto/Avatar4.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-boruto/Avatar4.png',this)" loading="lazy">
+    <img src="https://archive.org/download/avatar-boruto/Avatar5.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-boruto/Avatar5.png',this)" loading="lazy">
+    <img src="https://archive.org/download/avatar-boruto/Avatar6.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-boruto/Avatar6.png',this)" loading="lazy">
+    <img src="https://archive.org/download/avatar-boruto/Avatar7.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-boruto/Avatar7.png',this)" loading="lazy">
+    <img src="https://archive.org/download/avatar-boruto/Avatar8.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-boruto/Avatar8.png',this)" loading="lazy">
+    <img src="https://archive.org/download/avatar-boruto/Avatar9.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-boruto/Avatar9.png',this)" loading="lazy">
+    <img src="https://archive.org/download/avatar-boruto/Avatar10.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-boruto/Avatar10.png',this)" loading="lazy">
+    <img src="https://archive.org/download/avatar-boruto/Avatar11.png" class="image-option" onclick="selectProfileImage('https://archive.org/download/avatar-boruto/Avatar11.png',this)" loading="lazy">
+  </div></div>
+</div>
+  </div>
+</div>
+
+
+<!-- FOOTER -->
+<footer class="footer">
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <a href="index.html" class="nav-item" data-page="home">
+      <i class="material-icons-outlined" id="footerHomeIcon" aria-hidden="true">home</i>
+      <span>Inicio</span>
+    </a>
+    <a href="explorar.html" class="nav-item" data-page="explore">
+      <i class="material-icons-outlined" id="footerExploreIcon" aria-hidden="true">grid_view</i>
+      <span>Explorar</span>
+    </a>
+    <a href="favorito.html" class="nav-item" data-page="favorites">
+      <i class="material-icons-outlined" id="footerFavIcon" aria-hidden="true">bookmark_border</i>
+      <span>Favoritos</span>
+    </a>
+    <a href="perfil.html" class="nav-item active" data-page="profile" aria-current="page">
+      <img id="footerIconImg" alt="Perfil">
+      <span>Perfil</span>
+    </a>
+  </nav>
+</footer>
+<script>document.getElementById('footerIconImg').src = window.__img.footer;</script>
+
+<script>
+  document.querySelectorAll('.menu-item').forEach(btn => {
+    btn.addEventListener('pointerdown', function(e) {
+      const r = document.createElement('span');
+      r.classList.add('ripple');
+      const rect = this.getBoundingClientRect();
+      r.style.left = (e.clientX - rect.left) + 'px';
+      r.style.top  = (e.clientY - rect.top)  + 'px';
+      this.appendChild(r);
+      r.addEventListener('animationend', () => r.remove());
+    });
+  });
+
+  function haptic(ms = 30) { if (navigator.vibrate) navigator.vibrate(ms); }
+
+  function handleFileSelect(event) {
+    var file = event.target.files[0];
+    if (file) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var url = e.target.result;
+        document.getElementById('editableProfile').src = url;
+        document.getElementById('profileImage').src = url;
+        document.getElementById('profileModalPreviewAvatar').src = url;
+        document.getElementById('bgModalPreviewAvatar').src = url;
+        document.getElementById('footerIconImg').src = url;
+        localStorage.setItem('profileImage', url);
+        haptic(); checkForChanges();
+      };
+      reader.readAsDataURL(file);
+    }
+    event.target.value = '';
+  }
+
+  document.addEventListener('touchmove', function(e) {
+    if (e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+
+  function openPage(id)  { document.getElementById(id).classList.add('open'); document.body.classList.add('panel-open'); }
+  function closePage(id) { document.getElementById(id).classList.remove('open'); setTimeout(() => document.body.classList.remove('panel-open'), 360); }
+  function openTvPage()          { openPage('tvPage'); }
+  function closeTvPage()         { closePage('tvPage'); }
+  function openSoportePage()     { openPage('soportePage'); }
+  function closeSoportePage()    { closePage('soportePage'); }
+  function openProPage()         { openPage('proPage'); }
+  function closeProPage()        { closePage('proPage'); }
+  function openSharePage()       { openPage('sharePage'); }
+  function closeSharePage()      { closePage('sharePage'); }
+  function openPrivacidadPage()  { openPage('privacidadPage'); }
+  function closePrivacidadPage() { closePage('privacidadPage'); }
+
+  let savedProfileImage = '', savedBackgroundImage = '', savedUserName = '';
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const storedProfile    = localStorage.getItem('profileImage');
+    const storedBackground = localStorage.getItem('backgroundImage');
+    const storedUserName   = localStorage.getItem('userName') || '';
+
+    if (storedProfile) {
+      document.getElementById('editableProfile').src = storedProfile;
+      document.getElementById('profileImage').src = storedProfile;
+      document.getElementById('bgModalPreviewAvatar').src = storedProfile;
+      document.getElementById('profileModalPreviewAvatar').src = storedProfile;
+      document.getElementById('footerIconImg').src = storedProfile;
+    }
+    if (storedBackground) {
+      document.getElementById('backgroundImage').src = storedBackground;
+      document.getElementById('editableBackground').src = storedBackground;
+      document.getElementById('bgModalPreviewBg').src = storedBackground;
+      document.getElementById('profileModalPreviewBg').src = storedBackground;
+    }
+    if (storedUserName) {
+      document.getElementById('userNameDisplay').textContent = storedUserName;
+      document.getElementById('usernameInput').value = storedUserName;
+      document.getElementById('usernameCounter').textContent = storedUserName.length + '/30';
+      document.getElementById('bgModalPreviewName').textContent = storedUserName;
+      document.getElementById('profileModalPreviewName').textContent = storedUserName;
+    }
+    savedProfileImage    = storedProfile || document.getElementById('editableProfile').src;
+    savedBackgroundImage = storedBackground || document.getElementById('editableBackground').src;
+    savedUserName        = storedUserName;
+    checkForChanges();
+    document.querySelectorAll('.cat-section').forEach(section => {
+      const row = section.querySelector('.cat-row');
+      if (!row || row.children.length === 0) section.classList.add('empty');
+    });
+
+    /* Nav activo */
+    localStorage.setItem('activeNavPage', 'profile');
+  });
+
+  function toggleEditProfile() { openEditProfile(); }
+  function openEditProfile() { document.getElementById('editProfileSection').classList.add('visible'); document.body.classList.add('panel-open'); }
+  function closeEditProfile() { document.getElementById('editProfileSection').classList.remove('visible'); setTimeout(() => document.body.classList.remove('panel-open'), 360); }
+
+  function toggleModal(id) { document.getElementById(id).classList.toggle('visible'); }
+  function closeModal() {
+    document.getElementById('backgroundModal').classList.remove('visible');
+    document.getElementById('profileModal').classList.remove('visible');
+  }
+
+  /* Skeleton loader (shimmer) en las miniaturas de fondo y perfil */
+  function attachImgLoader(img) {
+    if (img.complete && img.naturalWidth) return;
+    img.classList.add('img-loading');
+    const done = () => img.classList.remove('img-loading');
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+  }
+  document.querySelectorAll('.image-option, .image-option-background').forEach(attachImgLoader);
+
+  function selectBackgroundImage(url, el) {
+    document.getElementById('editableBackground').src = url;
+    document.getElementById('backgroundImage').src = url;
+    document.getElementById('bgModalPreviewBg').src = url;
+    document.getElementById('profileModalPreviewBg').src = url;
+    document.querySelectorAll('.image-option-background').forEach(i => i.classList.remove('selected-image-background'));
+    el.classList.add('selected-image-background');
+    haptic(); checkForChanges();
+  }
+
+  function selectProfileImage(url, el) {
+    const img = new Image();
+    img.src = url;
+    img.onload = function() {
+      document.getElementById('editableProfile').src = url;
+      document.getElementById('profileImage').src = url;
+      document.getElementById('profileModalPreviewAvatar').src = url;
+      document.getElementById('bgModalPreviewAvatar').src = url;
+      document.getElementById('footerIconImg').src = url;
+      document.querySelectorAll('.image-option').forEach(i => i.classList.remove('selected-image-profile'));
+      el.classList.add('selected-image-profile');
+      haptic(); checkForChanges();
+    };
+  }
+
+  function saveChanges() {
+    const btn = document.getElementById('saveButton');
+    if (!btn.classList.contains('active')) return;
+    const input = document.getElementById('usernameInput');
+    if (document.getElementById('usernameError').classList.contains('show')) return;
+    localStorage.setItem('profileImage', document.getElementById('editableProfile').src);
+    localStorage.setItem('backgroundImage', document.getElementById('editableBackground').src);
+    localStorage.setItem('userName', input.value.trim());
+    savedProfileImage    = document.getElementById('editableProfile').src;
+    savedBackgroundImage = document.getElementById('editableBackground').src;
+    savedUserName        = input.value.trim();
+    btn.classList.remove('active'); btn.classList.add('saved');
+    document.getElementById('saveButtonText').textContent = '¡Guardado!';
+    haptic(40);
+    setTimeout(() => {
+      btn.classList.remove('saved');
+      document.getElementById('saveButtonText').textContent = 'Guardar cambios';
+      closeEditProfile();
+    }, 1200);
+  }
+
+  function updateUserName() {
+    const input = document.getElementById('usernameInput');
+    if (input.value.length > 30) input.value = input.value.slice(0, 30);
+    const val = input.value; const trimmed = val.trim();
+    const counter = document.getElementById('usernameCounter');
+    const error   = document.getElementById('usernameError');
+    const invalid = /[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\-_.]/.test(val);
+    counter.textContent = val.length + '/30';
+    counter.classList.toggle('at-limit', val.length >= 30);
+    if (invalid) { error.classList.add('show'); } else {
+      error.classList.remove('show');
+      document.getElementById('userNameDisplay').textContent = trimmed;
+      document.getElementById('bgModalPreviewName').textContent = trimmed;
+      document.getElementById('profileModalPreviewName').textContent = trimmed;
+    }
+    checkForChanges();
+  }
+
+  function checkForChanges() {
+    const inputVal      = document.getElementById('usernameInput').value.trim();
+    const curProfile    = document.getElementById('editableProfile').src;
+    const curBackground = document.getElementById('editableBackground').src;
+    const hasError      = document.getElementById('usernameError').classList.contains('show');
+    const changed = inputVal !== savedUserName || curProfile !== savedProfileImage || curBackground !== savedBackgroundImage;
+    document.getElementById('saveButton').classList.toggle('active', changed && !hasError);
+  }
+
+  function confirmarBorrarProgreso() { document.getElementById('modalBorrarProgreso').classList.add('visible');document.body.classList.add('panel-open') }
+  function cerrarModalBorrar()       { document.getElementById('modalBorrarProgreso').classList.remove('visible'); document.body.classList.remove('panel-open')}
+  document.getElementById('modalBorrarProgreso').addEventListener('click', function(e) {
+    if (e.target === this) cerrarModalBorrar();
+  });
+
+  function ejecutarBorrado() {
+    const conservar = ['profileImage','backgroundImage','userName','favoritos'];
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!conservar.includes(k)) keys.push(k);
+    }
+    keys.forEach(k => localStorage.removeItem(k));
+    cerrarModalBorrar(); haptic(60); mostrarToast('Progreso eliminado');
+  }
+
+  function mostrarToast(msg) {
+    const t = document.getElementById('toast-global');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  /* ── NAVEGACIÓN ── */
+  function initNavigation() {
+    localStorage.setItem('activeNavPage', 'profile');
+  }
+
+  window.addEventListener('popstate', function() {
+    const modals = ['backgroundModal','profileModal'];
+    for (const id of modals) {
+      if (document.getElementById(id).classList.contains('visible')) {
+        document.getElementById(id).classList.remove('visible');
+        history.pushState(null, ''); return;
+      }
+    }
+    if (document.getElementById('editProfileSection').classList.contains('visible')) {
+      closeEditProfile(); history.pushState(null, ''); return;
+    }
+    const pages = ['tvPage','soportePage','sharePage','privacidadPage','proPage'];
+    for (const id of pages) {
+      if (document.getElementById(id).classList.contains('open')) {
+        closePage(id); history.pushState(null, ''); return;
+      }
+    }
+  });
+  history.pushState(null, '');
+  initNavigation();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+  firebase.initializeApp({
+    apiKey: "AIzaSyDQNiwFaKBk9ajgFOYEyQhAM5pHHcq1d40",
+    authDomain: "animebox-99319.firebaseapp.com",
+    projectId: "animebox-99319",
+    appId: "1:969627577522:web:f26a2d7ec16929e48fadab"
+  });
+  async function cerrarSesion() {
+    try { await firebase.auth().signOut(); } catch (e) {}
+    location.replace('login.html');
+  }
+</script>
+</body>
+</html>

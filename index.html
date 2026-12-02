@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="ShinobiTV - Plataforma de streaming de anime">
+  <meta name="theme-color" content="#000000">
+  <title>ShinobiTV - Inicio</title>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://image.tmdb.org">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    a, a:focus, a:active {
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    :root {
+      --color-primary: #8b5cf6;
+      --color-secondary: #ec4899;
+      --color-gold: #FFD90F;
+      --color-gold-soft: #d4c988;
+      --color-bg: #000;
+      --color-text: #fff;
+      --color-text-secondary: #ddd;
+      --color-text-muted: #aaa;
+      --color-bg-dark: #121212;
+      --transition-speed: 0.3s;
+      --header-height: 60px;
+      --footer-height: 86px; /* alto del menú flotante + separación inferior */
+    }
+    [data-seccion][hidden] { display: none !important; }
+    /* Sin barra de scroll vertical */
+    html, body { scrollbar-width: none; -ms-overflow-style: none; }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .nav-item * { pointer-events: none; }
+
+    /* Fix: permitir clicks en los nav-item hijos */
+    .nav-item { pointer-events: all; }
+    body {
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: 'Roboto', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Foco visible para accesibilidad de teclado */
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+#netlify-badge,
+[class*="netlify"],
+iframe[src*="netlify"] {
+  display: none !important;
+}
+    /* ==================== HEADER ==================== */
+    .header {
+      position: fixed;
+      top: 0; width: 100%;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.7) 20%, transparent);
+      color: var(--color-text);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 15px 20px; z-index: 1000;
+      height: var(--header-height);
+      transition: transform 0.35s ease;
+    }
+    .header-hidden { transform: translateY(-100%); }
+    .footer-hidden { transform: translateY(calc(100% + 40px)); }
+
+    .logo-img { height: 42px; width: auto; object-fit: contain; }
+
+    .header-icons { display: none; align-items: center; gap: 4px; }
+
+    .header-icon {
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; text-decoration: none; padding: 8px;
+      border-radius: 50%; transition: background 0.2s, color 0.2s;
+    }
+    .header-icon i { font-size: 26px; transition: color 0.2s; }
+    .header-icon:hover { background: rgba(255,255,255,0.1); }
+    .header-icon:hover i { color: #8b5cf6; }
+    .header-icon:hover .header-profile-img { border-color: #8b5cf6; transform: scale(1.1); }
+    .header-icon.active i { color: #8b5cf6; }
+    .header-icon.active .header-profile-img { border-color: #8b5cf6; }
+
+    .header-profile-img {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 2px solid var(--color-primary);
+      object-fit: cover; transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .notification-icon {
+      text-decoration: none; color: inherit;
+      display: flex; align-items: center;
+    }
+    .notification-icon i { font-size: 32px; color: var(--color-text); }
+
+
+    /* ==================== INSIGNIA DE NOTIFICACIONES ==================== */
+    .notification-icon, .header-icon[data-header-page="notifications"] { position: relative; }
+    .notif-badge {
+      position: absolute; top: 2px; right: 0; display: none;
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+      background: #ef4444; color: #fff; font: 700 11px/18px Arial, sans-serif; text-align: center;
+      box-shadow: 0 0 0 2px #0d0d0f; pointer-events: none;
+    }
+    .notif-badge.dot { min-width: 10px; width: 10px; height: 10px; padding: 0; border-radius: 50%; top: 4px; right: 4px; }
+
+    /* ==================== FOOTER ESTILO IMAGEN ==================== */
+    /* Menú inferior flotante */
+    .footer {
+      position: fixed; left: 14px; right: 14px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      height: 64px;
+      z-index: 1000;
+      transition: transform 0.35s ease;
+      background: rgba(15,17,23,.82);
+      -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 32px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.55);
+      overflow: hidden;
+    }
+
+    .bottom-nav {
+      display: flex; justify-content: space-around; align-items: center;
+      height: 100%; padding: 0 4px;
+    }
+
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #7a7f8e;
+      font-size: 11px; text-decoration: none;
+      flex: 1; gap: 5px;
+      position: relative;
+      transition: color 0.18s ease;
+      cursor: pointer;
+      padding: 6px 0;
+    }
+
+    .nav-item i {
+      font-size: 24px;
+      line-height: 1;
+      transition: color 0.18s ease;
+    }
+
+    .nav-item span {
+      font-size: 11px;
+      font-weight: 500;
+      line-height: normal; letter-spacing: normal;
+      transition: color 0.18s ease;
+    }
+
+    .nav-item img {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      object-fit: cover;
+      transition: border-color 0.18s ease;
+    }
+
+    /* Activo: solo cambia el color (el ícono no cambia) */
+    .nav-item.active       { color: var(--color-primary); }
+    .nav-item.active i     { color: var(--color-primary); }
+    .nav-item.active span  { color: var(--color-primary); }
+    .nav-item.active img   { border-color: var(--color-primary); }
+
+    /* Hover desktop */
+    @media (hover: hover) {
+      .nav-item:hover { color: #bbb; }
+    }
+
+    /* Tap mobile */
+    .nav-item:active { opacity: 0.65; }
+
+    /* ==================== SWIPER / HERO ==================== */
+    .swiper { width: 100%; height: 85vh; }
+
+    .swiper-slide {
+      position: relative;
+      background-position: top center;
+      background-repeat: no-repeat;
+      display: flex; align-items: flex-end; justify-content: flex-start;
+    }
+    .swiper-slide::before {
+      content: "";
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(to top, rgb(0,0,0) 0%, rgb(0,0,0) 10%, rgba(0,0,0,0.8) 30%, transparent 60%),
+        linear-gradient(to bottom, rgba(0,0,0,0.6), transparent 30%);
+      z-index: 1;
+    }
+
+    .content {
+      position: relative; z-index: 2;
+      padding: 20px; max-width: 90%;
+      margin-bottom: calc(var(--footer-height) + 40px);
+    }
+
+    .title-text { font-size: clamp(28px, 4.2vw, 52px); font-weight: 800; line-height: 1.1; margin-bottom: 12px; max-width: 80%; text-shadow: 2px 4px 8px rgba(0,0,0,.8); }
+    .title-logo { max-width: 225px; height: auto; margin-bottom: 12px; filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.8)); }
+    .meta { color: var(--color-text-secondary); font-size: 14px; margin-bottom: 8px; }
+    .description {
+      color: var(--color-text-secondary);
+      font-size: 15px; line-height: 1.5;
+      margin-bottom: 20px; max-width: 600px;
+      min-height: 48px;
+      transition: opacity 0.3s ease;
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+      line-clamp: 3; overflow: hidden; text-overflow: ellipsis;
+    }
+    .description.loading { opacity: 0.4; }
+
+    .cta-button {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: var(--color-text); padding: 12px 24px; font-size: 16px;
+      border-radius: 8px; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 10px; font-weight: 600;
+      transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+      box-shadow: 0 4px 15px rgba(139,92,246,0.35);
+    }
+    .cta-button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(139,92,246,0.5); }
+    .cta-button::before {
+      content: ""; width: 0; height: 0; flex: none;
+      border-left: 11px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+    }
+
+    .swiper-pagination {
+      text-align: left !important; padding-left: 20px;
+      bottom: calc(var(--footer-height) + 10px) !important;
+    }
+    .swiper-pagination-bullet {
+      width: 8px; height: 8px; background: rgba(255,255,255,0.5);
+      opacity: 1; border-radius: 50%; margin: 0 6px !important;
+      transition: all var(--transition-speed);
+    }
+    .swiper-pagination-bullet-active { background: var(--color-primary); width: 24px; border-radius: 4px; }
+
+    /* Flechas de navegación manual del carrusel: solo se muestran en horizontal,
+       en vertical el swipe táctil ya cumple esa función. */
+    .swiper-button-prev,
+    .swiper-button-next {
+      display: none;
+      color: #fff;
+      --swiper-navigation-size: 20px;
+      width: 44px; height: 44px;
+      background: rgba(0,0,0,0.35);
+      border-radius: 50%;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s ease;
+    }
+    .swiper-button-prev:hover,
+    .swiper-button-next:hover { background: rgba(0,0,0,0.6); }
+    .swiper-button-prev::after,
+    .swiper-button-next::after { font-weight: 700; }
+
+    @media (orientation: portrait) {
+      .swiper-slide { background-size: contain; background-image: var(--bg); }
+    }
+
+    /* ==================== SERIES ==================== */
+    .series {
+      position: relative; z-index: 3;
+      margin-top: 0; padding: 20px 0 0 20px;
+      background-color: var(--color-bg); margin-bottom: 10px;
+    }
+    .series:first-of-type { margin-top: -50px; }
+    .series h3 { margin-bottom: 15px; font-size: 20px; color: var(--color-text); font-weight: 400; letter-spacing: 0.5px; }
+
+    .series-list {
+      display: flex; gap: 15px;
+      overflow-x: auto; scroll-snap-type: x mandatory;
+      padding-bottom: 15px;
+    }
+
+    .series-item {
+      min-width: 140px; max-width: 140px;
+      scroll-snap-align: start; flex-shrink: 0;
+      transition: transform var(--transition-speed);
+    }
+    .series-item a { text-decoration: none; color: inherit; display: block; }
+.series-item img {
+  width: 100%; aspect-ratio: 2/3; object-fit: cover;
+  border-radius: 5px !important;
+  clip-path: inset(0 round 5px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  background: #1a1a1a;
+  transition: box-shadow var(--transition-speed);
+}
+
+    .series-item:hover img { box-shadow: 0 8px 20px rgba(139,92,246,0.3); }
+    .series-info h4 { font-size: 14px; color: var(--color-text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .series-info p { font-size: 12px; color: var(--color-text-muted); }
+
+    /* ══════════════════════════════════════════════
+       CONTINUAR VIENDO
+    ══════════════════════════════════════════════ */
+    #continuar-viendo {
+      display: none;
+      position: relative; z-index: 3;
+      padding: 0 0 0 20px;
+      margin-top: -5px; margin-bottom: 5px;
+      background: var(--color-bg);
+      animation: cvFadeIn 0.4s ease both;
+    }
+    @keyframes cvFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    #continuar-viendo h3 {
+      margin-bottom: 15px; font-size: 20px;
+      color: var(--color-text); font-weight: 400; letter-spacing: 0.5px;
+    }
+    .cv-list {
+      display: flex; gap: 12px;
+      overflow-x: auto; scroll-snap-type: x mandatory;
+      padding-bottom: 15px; padding-right: 20px;
+    }
+    .cv-card {
+      min-width: 160px; max-width: 160px;
+      scroll-snap-align: start; flex-shrink: 0;
+      text-decoration: none; color: inherit;
+      display: flex; flex-direction: column; gap: 6px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cv-card:active .cv-thumb { opacity: 0.75; transform: scale(0.97); }
+    .cv-thumb {
+      position: relative; width: 100%; aspect-ratio: 16/9;
+      border-radius: 6px; overflow: hidden; background: #111;
+      transition: opacity 0.18s, transform 0.18s;
+    }
+    .cv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cv-play {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 32px; height: 32px;
+      background: rgba(0,0,0,0.55); backdrop-filter: blur(4px);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .cv-play .material-icons { font-size: 18px; color: #fff; }
+    .cv-progress-track {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 3px; background: rgba(255,255,255,0.2);
+    }
+    .cv-progress-fill { height: 100%; background: #e67e00; border-radius: 0 2px 2px 0; }
+    .cv-info { display: flex; flex-direction: column; gap: 2px; }
+    .cv-title { font-size: 13px; font-weight: 600; color: #fff; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cv-sub { font-size: 11px; color: rgba(255,255,255,0.45); margin: 0; }
+    .cv-remove {
+      position: absolute; top: 6px; right: 6px;
+      width: 28px; height: 28px;
+      background: rgba(30,30,30,0.7);
+      border: none; border-radius: 50%;
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 10;
+      transition: background 0.2s ease, transform 0.15s ease;
+      -webkit-tap-highlight-color: transparent; padding: 0;
+    }
+    .cv-remove .material-icons { font-size: 20px; }
+    .cv-remove:hover  { background: rgba(255,255,255,0.2); color: #fff; }
+    .cv-remove:active { transform: scale(0.88); }
+    @media (orientation: landscape) {
+      .cv-card { min-width: 230px; max-width: 230px; }
+    }
+
+    /* Continuar viendo en vertical (móvil y AppCreator): 2 tarjetas por pantalla */
+    @media (orientation: portrait) {
+      #continuar-viendo { padding-left: 3.3vw; }
+      #continuar-viendo h3 { font-weight: 700; }
+      .cv-list { gap: 4vw; padding-right: 3.3vw; }
+      .cv-card { min-width: 44vw; max-width: 44vw; gap: 8px; }
+      .cv-thumb { border-radius: 4px; }
+      .cv-play { display: none; }
+      .cv-progress-track { height: 3px; background: rgba(255,255,255,0.3); }
+      .cv-remove {
+        top: 1.7vw; right: 1.7vw;
+        width: clamp(26px, 6.8vw, 34px); height: clamp(26px, 6.8vw, 34px);
+        background: rgba(40,40,40,0.75);
+      }
+      .cv-remove .material-icons { font-size: clamp(18px, 4.6vw, 22px); }
+      .cv-info { gap: 3px; }
+      .cv-title { font-size: 14px; font-weight: 700; }
+      .cv-sub { font-size: 12px; color: rgba(255,255,255,0.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    }
+
+
+
+    /* Películas, OVAS y Especiales: tarjetas horizontales grandes */
+    .series.wide h3 { font-weight: 700; }
+    .series.wide .series-list { gap: 2.2vw; padding-right: 3.6vw; }
+    .series.wide .series-item { min-width: 60vw; max-width: 60vw; }
+    .series.wide .series-item img {
+      aspect-ratio: 16/9; object-position: center 20%;
+      border-radius: 14px !important; clip-path: inset(0 round 14px);
+    }
+    .series.wide .series-info { display: none; }
+    @media (orientation: landscape) {
+      .series.wide .series-list { gap: 16px; }
+      .series.wide .series-item { min-width: clamp(260px, 30vw, 420px); max-width: clamp(260px, 30vw, 420px); }
+    }
+
+    /* Tarjetas de franquicia (logo sobre fondo horizontal) */
+    .series.wide .franq {
+      position: relative; display: block; aspect-ratio: 16/9; border-radius: 14px; overflow: hidden;
+      background: #121212;
+      background-image: var(--banner, none);
+      background-size: cover; background-position: center;
+    }
+    .series.wide .franq::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.65), rgba(0,0,0,0.25));
+    }
+    .series.wide .franq-logo {
+      position: absolute; inset: 12% 14%;
+      background-image: var(--logo, none);
+      background-size: contain; background-repeat: no-repeat; background-position: center;
+      filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.8));
+    }
+    .series.wide .franq-name {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: clamp(24px, 8vw, 40px); font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--color-primary); text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    }
+    .series.wide .franq:active { opacity: 0.8; }
+
+    .hidden { display: none !important; }
+    html { scroll-behavior: smooth; }
+
+    @media (min-width: 1024px) {
+      .content { padding: 40px; max-width: 50%; }
+      .series { padding-left: 40px; }
+    }
+
+    @media (orientation: landscape) {
+      .logo-img { height: 45px; }
+      .header-icons { display: flex; }
+        .header-icon { padding: 10px; }
+      .header-icon i { font-size: 32px; }
+      .header-profile-img { width: 44px; height: 44px; }
+      .footer { display: none; }
+      /* Alto del fondo igual que el banner del generador (115vh). Los 15vh extra quedan
+         tapados por la sección que sigue, así que lo visible se mantiene dentro de la primera pantalla. */
+      .swiper { height: 115vh; height: 115svh; margin-bottom: -15vh; margin-bottom: -15svh; }
+      .swiper-slide::before {
+        background-image:
+          linear-gradient(to top, rgb(0,0,0) 0%, rgb(0,0,0) 22%, rgba(0,0,0,0.8) 39%, transparent 65%),
+          linear-gradient(to bottom, rgba(0,0,0,0.6), transparent 26%);
+      }
+      .swiper-button-prev, .swiper-button-next { top: 50vh; top: 50svh; }
+      .swiper-slide { background-size: cover; background-position: center; background-image: var(--bg-land); }
+      .swiper-pagination { text-align: center !important; padding-left: 0; bottom: calc(15vh + 20px) !important; bottom: calc(15svh + 20px) !important; }
+      .swiper-button-prev,
+      .swiper-button-next { display: flex; align-items: center; justify-content: center; }
+      .content {
+        max-width: 55%;
+        margin: 0 0 calc(15vh + clamp(50px, 9vh, 90px)) 0;
+        margin-bottom: calc(15svh + clamp(50px, 9vh, 90px));
+        padding: 20px clamp(24px, 4.5vw, 60px) 20px clamp(28px, 4.5vw, 70px);
+      }
+      .title-logo {
+        height: clamp(80px, 11vh, 140px); width: auto;
+        max-width: clamp(200px, 25vw, 320px); object-fit: contain;
+        margin: 0 0 clamp(10px, 1.4vh, 16px) 0;
+      }
+      .meta { font-size: clamp(13px, 1.6vw, 17px); color: #ccc; margin-bottom: clamp(8px, 1.2vh, 13px); }
+      .description {
+        font-size: clamp(15px, 1.7vw, 18px); line-height: 1.45; color: #ddd;
+        margin-bottom: clamp(7px, 1.1vh, 11px);
+        max-width: min(70vw, 700px);
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+      }
+      .cta-button {
+        width: clamp(210px, 25vw, 290px); justify-content: center;
+        padding: clamp(12px, 1.9vh, 17px) clamp(16px, 2.4vw, 25px);
+        font-size: clamp(15px, 1.8vw, 18px); border-radius: 8px; gap: 8px;
+      }
+      .cta-button::before { border-left-width: 9px; border-top-width: 6px; border-bottom-width: 6px; }
+      /* Filas: mismo margen izquierdo fluido que el contenido y tamaños que crecen con la pantalla */
+      .series, #continuar-viendo { padding-left: clamp(28px, 4.5vw, 70px); }
+      .series h3, #continuar-viendo h3 { font-size: clamp(18px, 1.9vw, 22px); }
+      .series-item { min-width: clamp(140px, 13vw, 190px); max-width: clamp(140px, 13vw, 190px); }
+      .series-info h4 { font-size: clamp(13px, 1.2vw, 16px); }
+      .series-info p { font-size: clamp(11px, 1vw, 14px); }
+      .cv-card { min-width: clamp(200px, 15vw, 260px); max-width: clamp(200px, 15vw, 260px); }
+      .series:last-of-type { margin-bottom: 30px; }
+    }
+
+    /* Adaptivo como el generador (solo horizontal) */
+    @media (orientation: landscape) and (min-width: 900px) { .content { max-width: 42%; } }
+    @media (orientation: landscape) and (min-width: 900px) and (min-height: 501px) { .description { width: min(60vw, 900px); } }
+    @media (orientation: landscape) and (min-width: 1400px) { .content { max-width: 640px; } }
+
+    /* PC horizontal real (ancho Y alto de escritorio, no celular acostado):
+       fondo más bajo y contenido centrado verticalmente, pegado a la izquierda. */
+    @media (orientation: landscape) and (min-width: 900px) and (min-height: 501px) {
+      .swiper { height: 78vh; height: 78svh; margin-bottom: 0; }
+      .swiper-slide { align-items: center; }
+      .swiper-slide::before {
+        background-image:
+          linear-gradient(to top, rgb(0,0,0) 0%, rgba(0,0,0,0.75) 18%, rgba(0,0,0,0.35) 40%, transparent 65%),
+          linear-gradient(to bottom, rgba(0,0,0,0.55), transparent 30%);
+      }
+      .swiper-button-prev, .swiper-button-next { top: 50%; }
+      .swiper-pagination { bottom: 24px !important; }
+      .content { margin: 0; padding-top: 0; padding-bottom: 0; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      /* Celular en horizontal (AppCreator): content más chico para que la meta
+         no invada la franja donde están las flechas del carrusel. */
+      .content {
+        max-width: 58%;
+        margin-bottom: calc(15vh + clamp(30px, 6vh, 60px));
+        margin-bottom: calc(15svh + clamp(30px, 6vh, 60px));
+        padding-top: 10px;
+      }
+      .title-logo {
+        height: clamp(56px, 9vh, 90px);
+        max-width: clamp(150px, 20vw, 230px);
+        margin-bottom: clamp(6px, 1vh, 10px);
+      }
+      .meta { font-size: clamp(11px, 1.3vw, 13px); margin-bottom: clamp(5px, .9vh, 9px); }
+      .description {
+        width: min(84vw, 660px);
+        font-size: clamp(12px, 1.4vw, 14px);
+        margin-bottom: clamp(5px, .9vh, 8px);
+      }
+      .cta-button {
+        width: clamp(160px, 20vw, 220px);
+        padding: clamp(9px, 1.4vh, 12px) clamp(14px, 2vw, 20px);
+        font-size: clamp(13px, 1.5vw, 15px);
+      }
+    }
+
+    /* Respeta la preferencia de "menos movimiento" del usuario */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+
+/* Ocultar la barra solo en dispositivos táctiles; en PC se ve la barra por defecto */
+@media (hover: none), (pointer: coarse) {
+  .series-list, .cv-list { scrollbar-width: none; }
+  .series-list::-webkit-scrollbar,
+  .cv-list::-webkit-scrollbar { display: none; }
+}
+
+/* Bottom sheet para quitar de Continuar viendo */
+.cv-sheet-backdrop {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0,0,0,0.6);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.cv-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+/* Mientras el sheet está abierto no se toca el layout de la página (así no salta el scroll);
+   el bloqueo del scroll del fondo se hace con eventos en JS. */
+html.cv-sheet-open { overscroll-behavior: none; }
+.cv-sheet-backdrop, .cv-sheet { touch-action: none; overscroll-behavior: contain; }
+.cv-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2001;
+  width: 100%; max-width: 600px; margin: 0 auto;
+  background: #1a1a1a;
+  border-radius: 16px 16px 0 0;
+  padding: 10px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 30px rgba(0,0,0,0.5);
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+  visibility: hidden;
+}
+.cv-sheet.open { transform: translateY(0); visibility: visible; }
+.cv-sheet-handle {
+  width: 40px; height: 4px; border-radius: 2px;
+  background: rgba(255,255,255,0.25);
+  margin: 0 auto 16px;
+}
+.cv-sheet-name {
+  font-size: 16px; font-weight: 600; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cv-sheet-sub {
+  font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cv-sheet-sub:empty { display: none; }
+.cv-sheet-actions { margin-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px; }
+.cv-sheet-btn {
+  display: flex; align-items: center; gap: 14px;
+  width: 100%; padding: 14px 4px;
+  background: none; border: none; color: #fff;
+  font-size: 15px; font-family: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cv-sheet-btn:active { opacity: 0.6; }
+.cv-sheet-btn .material-icons { font-size: 24px; color: var(--color-text-muted); }
+.cv-sheet-btn.danger .material-icons { color: var(--color-primary); }
+
+/* ===== CARRUSEL COMO TARJETA ===== */
+.card-actions { display: contents; }
+.icon-btn { display: none; }
+@media (orientation: portrait) {
+  /* Carrusel a pantalla completa (sin tarjeta): póster arriba, logo y botones encima del degradado, puntos debajo */
+  .swiper {
+    width: 100%; height: auto;
+    margin: 0 0 8px;
+    border-radius: 0; border: none;
+    overflow: hidden; background: #000;
+  }
+  .swiper-wrapper { height: auto; }
+  .swiper-slide {
+    height: auto; aspect-ratio: 1 / 1.78;
+    background-color: #000; background-repeat: no-repeat;
+    background-size: 100% auto; background-position: center top;
+  }
+  .swiper-slide::before {
+    background-image:
+      linear-gradient(to top, rgb(0,0,0) 0%, rgb(0,0,0) 20%, rgba(0,0,0,.85) 32%, rgba(0,0,0,.4) 46%, transparent 64%),
+      linear-gradient(to bottom, rgba(0,0,0,.55), transparent 18%);
+  }
+  .swiper > .swiper-pagination {
+    display: block; position: relative !important; bottom: auto !important; left: auto;
+    width: 100%; padding: 6px 0 10px; text-align: center !important;
+  }
+  .content {
+    width: 100%; max-width: 100%; margin: 0; padding: 0 16px 24px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .content .meta, .content .description { display: none; }
+  .title-logo { max-width: 72%; max-height: 110px; width: auto; height: auto; object-fit: contain; margin: 0 0 20px; }
+  .card-actions { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; }
+  /* Mismo botón que en horizontal: degradado violeta-rosa, texto blanco, esquinas y sombra iguales */
+  .card-actions .cta-button {
+    border-radius: 8px; padding: 13px 28px; font-size: 17px; min-width: 190px; justify-content: center; gap: 10px;
+  }
+  .card-actions .cta-button:hover { transform: none; }
+  .icon-btn {
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 50px; height: 50px; border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(60,60,60,.85); color: #fff; -webkit-tap-highlight-color: transparent;
+  }
+  .icon-btn .material-icons { font-size: 24px; }
+  .icon-btn:active { transform: scale(.92); }
+  .fav-btn.active .material-icons { color: var(--color-primary); }
+  #continuar-viendo { margin-top: 24px; }
+}
+
+/* ===== MENÚ ===== */
+.header-left { display: flex; align-items: center; gap: 14px; }
+.header-nav { display: none; }
+
+/* Menú de PC (horizontal) */
+@media (orientation: landscape) {
+  .header-nav { display: flex; align-items: center; gap: 4px; margin-left: 24px; }
+  .header-nav > a, .nav-drop > a {
+    display: block; padding: 8px 12px; color: #ddd; text-decoration: none;
+    font-size: 15px; font-weight: 500; transition: color .2s;
+  }
+  .header-nav > a:hover, .nav-drop:hover > a, .nav-drop:focus-within > a { color: var(--color-primary); }
+  .nav-drop { position: relative; }
+  .drop-menu {
+    position: absolute; top: 100%; left: 0; min-width: 300px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+    background: rgba(18,18,18,.97); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 8px; padding: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.6);
+    opacity: 0; visibility: hidden; transform: translateY(6px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s;
+  }
+  .nav-drop:hover .drop-menu, .nav-drop:focus-within .drop-menu {
+    opacity: 1; visibility: visible; transform: translateY(0);
+  }
+  .drop-menu a { padding: 10px 14px; border-radius: 6px; color: #ddd; text-decoration: none; font-size: 14px; }
+  .drop-menu a:hover { background: rgba(139,92,246,.15); color: #fff; }
+}
+
+/* ===== Favoritos y compartir del carrusel (sistema de la plantilla) ===== */
+.fav-btn.active .material-icons { color: var(--color-primary); }
+@media (orientation: landscape) {
+  .card-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .card-actions .cta-button { order: 1; }
+  .card-actions .fav-btn { order: 2; }
+  .card-actions .share-btn { order: 3; }
+  .icon-btn {
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: clamp(42px, 4.4vw, 50px); height: clamp(42px, 4.4vw, 50px);
+    border-radius: 50%; border: none; cursor: pointer; color: #fff;
+    background: rgba(60,60,60,.85); -webkit-tap-highlight-color: transparent;
+    transition: background .2s ease;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,.2); }
+  .icon-btn .material-icons { font-size: 24px; }
+}
+
+/* ===== Compartir (navegador web): bottom sheet con redes y enlace ===== */
+#compartir-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,.65);
+  z-index: 9998; opacity: 0; visibility: hidden; touch-action: none;
+  transition: opacity .3s ease, visibility 0s linear .3s;
+}
+#compartir-overlay.visible { opacity: 1; visibility: visible; transition: opacity .3s ease; }
+#compartir-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
+  max-width: 560px; margin: 0 auto; box-sizing: border-box;
+  background-color: #000; color: #fff;
+  border-top-left-radius: 24px; border-top-right-radius: 24px;
+  border: 1px solid #1f1f1f; border-bottom: none;
+  padding: 22px 20px calc(26px + env(safe-area-inset-bottom, 0px));
+  transform: translateY(100%); visibility: hidden;
+  transition: transform .32s cubic-bezier(.2,.8,.2,1), visibility 0s linear .32s;
+}
+#compartir-sheet.visible {
+  transform: translateY(0); visibility: visible;
+  transition: transform .32s cubic-bezier(.2,.8,.2,1);
+}
+#compartir-sheet .compartir-cabecera { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+#compartir-sheet .compartir-titulo { font-size: 24px; font-weight: 700; line-height: 1.2; margin: 0; }
+#compartir-sheet .compartir-cerrar {
+  background: none; border: none; padding: 6px; margin: -6px; cursor: pointer;
+  color: #c9c9d1; display: flex; align-items: center; justify-content: center;
+}
+#compartir-sheet .compartir-redes { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 24px; }
+#compartir-sheet .compartir-red {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  color: #d6d6dc; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer;
+}
+#compartir-sheet .compartir-ico {
+  width: 58px; height: 58px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+#compartir-sheet .compartir-ico svg { width: 30px; height: 30px; fill: #fff; }
+#compartir-sheet .compartir-enlace {
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid #2a2a33; border-radius: 14px; padding: 6px 6px 6px 16px;
+}
+#compartir-sheet .compartir-url {
+  flex: 1; min-width: 0; background: none; border: none; outline: none;
+  color: #9a9aa5; font-size: 15px; font-family: inherit; text-overflow: ellipsis;
+  -webkit-user-select: text; user-select: text;
+}
+#compartir-sheet .compartir-copiar {
+  flex-shrink: 0; background-color: #2b2e42; color: #e4e4ee; border: none; border-radius: 10px;
+  padding: 11px 18px; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer;
+}
+
+.notificacion {
+  position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,.7); color: white; padding: 10px 20px; border-radius: 10px;
+  display: flex; align-items: center; gap: 10px; font-size: 14px;
+  transition: bottom .4s ease-in-out; z-index: 9999; pointer-events: none;
+}
+.notificacion-icono {
+  width: 24px; height: 24px; display: flex; justify-content: center; align-items: center;
+  background: linear-gradient(135deg, #8b5cf6, #ec4899); border-radius: 50%;
+}
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <img src="https://od.lk/s/MjdfNjc2NzM0MzBf/1774933339712.png" alt="ShinobiTV" class="logo-img">
+      <nav class="header-nav" aria-label="Principal">
+        <a href="index.html">Inicio</a>
+        <a href="explorar.html">Explorar</a>
+        <a href="series.html">Series</a>
+        <a href="peliculas.html">Películas</a>
+        <div class="nav-drop">
+          <a href="#" onclick="return false">Categorías ▾</a>
+          <div class="drop-menu" id="dropCats"></div>
+        </div>
+      </nav>
+    </div>
+    <div class="header-icons">
+      <a href="buscar.html" class="header-icon" aria-label="Buscar" data-header-page="search">
+        <i class="material-icons-outlined">search</i>
+      </a>
+      <a href="favorito.html" class="header-icon" aria-label="Favoritos" data-header-page="favorites">
+        <i class="material-icons-outlined" id="headerFavIcon">bookmark_border</i>
+      </a>
+      <a href="perfil.html" class="header-icon" aria-label="Perfil" data-header-page="profile">
+        <img id="headerProfileImg" src="https://archive.org/download/img-photoroom/IMG-Photoroom_thumb.jpg" alt="Perfil" class="header-profile-img">
+      </a>
+    </div>
+  </header>
+
+  <!-- Swiper Hero -->
+  <div class="swiper">
+    <div class="swiper-wrapper">
+      <!-- Jujutsu Kaisen (TMDB tv/95479) -->
+      <div class="swiper-slide" data-tmdb="tv/95479" data-id="jujutsu" data-title="Jujutsu Kaisen" data-poster="https://image.tmdb.org/t/p/original/vXEr0z4wwAjWTSkgQzZNiKiTmjd.jpg" style="--bg: url('https://media.themoviedb.org/t/p/original/voajKwMZyb8Zj8Ahc2PhPQ67EAe.jpg'); --bg-land: url('https://media.themoviedb.org/t/p/original/qpin8cASXEVtwhzNsprHYFiOAGk.jpg')">
+        <div class="content">
+          <img class="title-logo" src="https://image.tmdb.org/t/p/original/gPflM950uYjpJ20Pu1QMVBwkpBn.svg" alt="Jujutsu Kaisen">
+          <div class="meta">16+ · 24m · 2020 · <span class="meta-genres">Animación, Acción y aventura, Ciencia ficción y fantasía</span></div>
+          <div class="description">La vida de Itadori cambia para siempre cuando, para salvar a un compañero de clase, se come el dedo de Ryomen Sukuna y absorbe una poderosa maldición.</div>
+          <div class="card-actions">
+            <button type="button" class="icon-btn share-btn" aria-label="Compartir"><i class="material-icons">share</i></button>
+            <a href="SERIES/jujutsu-kaisen.html" class="cta-button">Ver ahora</a>
+            <button type="button" class="icon-btn fav-btn" aria-label="Añadir a favoritos" aria-pressed="false"><i class="material-icons">bookmark_border</i></button>
+          </div>
+        </div>
+      </div>
+      <!-- Demon Slayer: Mugen Train (TMDB movie/635302) -->
+      <div class="swiper-slide" data-auto data-tmdb="movie/635302" data-id="demon-slayer-mugen-train" data-title="Demon Slayer: Mugen Train" data-poster="" style="--bg: none; --bg-land: none">
+        <div class="content">
+          <div class="title-text">Demon Slayer: Mugen Train</div>
+          <div class="meta">13+ · 1h 57m · 2020 · <span class="meta-genres">Animación, Acción, Aventura</span></div>
+          <div class="description">Tanjiro y sus compañeros suben al Tren Infinito para unirse al Pilar de la Llama, Kyojuro Rengoku, y detener a un demonio que ha hecho desaparecer a decenas de pasajeros.</div>
+          <div class="card-actions">
+            <button type="button" class="icon-btn share-btn" aria-label="Compartir"><i class="material-icons">share</i></button>
+            <a href="demon-slayer-mugen-train.html" class="cta-button">Ver ahora</a>
+            <button type="button" class="icon-btn fav-btn" aria-label="Añadir a favoritos" aria-pressed="false"><i class="material-icons">bookmark_border</i></button>
+          </div>
+        </div>
+      </div>
+      <!-- Dragon Ball Z (TMDB tv/12971) -->
+      <div class="swiper-slide" data-tmdb="tv/12971" data-id="dbz" data-title="Dragon Ball Z" data-poster="https://image.tmdb.org/t/p/original/aGEPZs4UYGULNdCmaMU05LNCO6W.jpg" style="--bg: url('https://od.lk/s/MjdfNjk5MjcyODNfS0JGRmQ/dbz.jpg'); --bg-land: url('https://image.tmdb.org/t/p/original/oDXQKfCDTIzLgOmXxyGn9GzxiKJ.jpg')">
+        <div class="content">
+          <img class="title-logo" src="https://image.tmdb.org/t/p/original/yMoktMFgvqnsQ1Pii9xwturAHx4.png" alt="Dragon Ball Z Logo">
+          <div class="meta">13+ · 24m · 1989 · <span class="meta-genres">Animación, Acción y aventura, Ciencia ficción y fantasía</span></div>
+          <div class="description">Goku, ya casado y con un hijo, debe defender la Tierra de una serie de invasores extraterrestres empeñados en destruirla.</div>
+          <div class="card-actions">
+            <button type="button" class="icon-btn share-btn" aria-label="Compartir"><i class="material-icons">share</i></button>
+            <a href="SERIES/dbz.html" class="cta-button">Ver ahora</a>
+            <button type="button" class="icon-btn fav-btn" aria-label="Añadir a favoritos" aria-pressed="false"><i class="material-icons">bookmark_border</i></button>
+          </div>
+        </div>
+      </div>
+      <!-- Jujutsu Kaisen 0 (TMDB movie/810693) -->
+      <div class="swiper-slide" data-tmdb="movie/810693" data-id="jujutsu-kaisen-0" data-title="Jujutsu Kaisen 0" data-poster="https://image.tmdb.org/t/p/original/2ndvx03fmREMxEgaZ1vWt756TOQ.jpg" style="--bg: url('https://image.tmdb.org/t/p/original/xgMCNtqYlgMjZ6HUeANCXCLktW5.jpg'); --bg-land: url('https://image.tmdb.org/t/p/original/rcEDPOOOUTLFxLLQJggfLffbofe.jpg')">
+        <div class="content">
+          <img class="title-logo" src="https://image.tmdb.org/t/p/original/4clQNTdrIUFJAFTIpguGwO2ldgi.png" alt="Jujutsu Kaisen 0">
+          <div class="meta">15+ · 1h 45m · 2021 · <span class="meta-genres">Animación, Acción, Fantasía</span></div>
+          <div class="description">Yuta Okkotsu vive atormentado por la maldición de su amiga de la infancia, Rika, y es enviado al Colegio Jujutsu de Tokio para aprender a controlarla.</div>
+          <div class="card-actions">
+            <button type="button" class="icon-btn share-btn" aria-label="Compartir"><i class="material-icons">share</i></button>
+            <a href="jujutsu-kaisen-0.html" class="cta-button">Ver ahora</a>
+            <button type="button" class="icon-btn fav-btn" aria-label="Añadir a favoritos" aria-pressed="false"><i class="material-icons">bookmark_border</i></button>
+          </div>
+        </div>
+      </div>
+      <!-- Demon Slayer (TMDB tv/85937) -->
+      <div class="swiper-slide" data-auto data-tmdb="tv/85937" data-id="demon-slayer" data-title="Demon Slayer: Kimetsu no Yaiba" data-poster="https://image.tmdb.org/t/p/original/xUfRZu2mi8jH6SzQEJGP6tjBuYj.jpg" style="--bg: url('https://image.tmdb.org/t/p/original/xUfRZu2mi8jH6SzQEJGP6tjBuYj.jpg'); --bg-land: url('https://image.tmdb.org/t/p/original/xUfRZu2mi8jH6SzQEJGP6tjBuYj.jpg')">
+        <div class="content">
+          <div class="title-text">Demon Slayer: Kimetsu no Yaiba</div>
+          <div class="meta">16+ · 24m · 2019 · <span class="meta-genres">Animación, Acción y aventura, Ciencia ficción y fantasía</span></div>
+          <div class="description">Tras el ataque de un demonio que acaba con su familia y condena a su hermana, Tanjiro emprende un peligroso viaje para encontrar la cura y vengar a los suyos.</div>
+          <div class="card-actions">
+            <button type="button" class="icon-btn share-btn" aria-label="Compartir"><i class="material-icons">share</i></button>
+            <a href="SERIES/demon-slayer-kimetsu-no-yaiba.html" class="cta-button">Ver ahora</a>
+            <button type="button" class="icon-btn fav-btn" aria-label="Añadir a favoritos" aria-pressed="false"><i class="material-icons">bookmark_border</i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="swiper-pagination"></div>
+    <div class="swiper-button-prev" aria-label="Anterior" role="button" tabindex="0"></div>
+    <div class="swiper-button-next" aria-label="Siguiente" role="button" tabindex="0"></div>
+  </div>
+
+  <!-- CONTINUAR VIENDO -->
+  <section id="continuar-viendo">
+    <h3>Continuar Viendo</h3>
+    <div class="cv-list" id="cv-list"></div>
+  </section>
+
+  <!-- Lo más popular (series y películas) -->
+  <section class="series" data-seccion="popular" hidden>
+    <h3>Lo más popular</h3>
+    <div class="series-list">
+    </div>
+  </section>
+
+  <!-- Animes Recientes -->
+  <section class="series" data-seccion="recientes" hidden>
+    <h3>Animes Recientes</h3>
+    <div class="series-list">
+    </div>
+  </section>
+
+  <!-- Universo Dragon Ball -->
+  <section class="series" data-seccion="dragonball" hidden>
+    <h3>Universo Dragon Ball</h3>
+    <div class="series-list">
+    </div>
+  </section>
+
+  <!-- Clásicos -->
+  <section class="series" data-seccion="clasicos" hidden>
+    <h3>Clásicos</h3>
+    <div class="series-list">
+    </div>
+  </section>
+
+  <!-- Películas -->
+  <section class="series" data-seccion="peliculas" hidden>
+    <h3>Películas</h3>
+    <div class="series-list">
+    </div>
+  </section>
+
+  <!-- Live action -->
+  <section class="series" data-seccion="liveaction" hidden>
+    <h3>Live action</h3>
+    <div class="series-list">
+    </div>
+  </section>
+
+  <!-- Footer (solo portrait) -->
+  <footer class="footer">
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <a href="index.html" class="nav-item active" data-page="home" aria-current="page">
+        <i class="material-icons-outlined" id="footerHomeIcon" aria-hidden="true">home</i>
+        <span>Inicio</span>
+      </a>
+      <a href="explorar.html" class="nav-item" data-page="explore">
+        <i class="material-icons-outlined" id="footerExploreIcon" aria-hidden="true">grid_view</i>
+        <span>Explorar</span>
+      </a>
+      <a href="favorito.html" class="nav-item" data-page="favorites">
+        <i class="material-icons-outlined" id="footerFavIcon" aria-hidden="true">bookmark_border</i>
+        <span>Favoritos</span>
+      </a>
+      <a href="perfil.html" class="nav-item" data-page="profile">
+        <img id="footerIconImg" src="https://archive.org/download/img-photoroom/IMG-Photoroom_thumb.jpg" alt="Perfil">
+        <span>Perfil</span>
+      </a>
+    </nav>
+  </footer>
+
+  <!-- Bottom sheet: quitar de Continuar viendo -->
+  <div class="cv-sheet-backdrop" id="cvSheetBackdrop"></div>
+  <div class="cv-sheet" id="cvSheet" role="dialog" aria-modal="true" aria-labelledby="cvSheetName" aria-hidden="true">
+    <div class="cv-sheet-handle"></div>
+    <p class="cv-sheet-name" id="cvSheetName"></p>
+    <p class="cv-sheet-sub" id="cvSheetSub"></p>
+    <div class="cv-sheet-actions">
+      <button type="button" class="cv-sheet-btn danger" id="cvSheetRemove">
+        <span class="material-icons-outlined" aria-hidden="true">delete</span>
+        Quitar de Continuar viendo
+      </button>
+      <button type="button" class="cv-sheet-btn" id="cvSheetCancel">
+        <span class="material-icons-outlined" aria-hidden="true">close</span>
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+  <!-- Compartir (navegador web) -->
+  <div id="compartir-overlay"></div>
+<div id="compartir-sheet" role="dialog" aria-modal="true" aria-labelledby="compartir-titulo">
+  <div class="compartir-cabecera">
+    <h2 class="compartir-titulo" id="compartir-titulo">Compartir</h2>
+    <button type="button" class="compartir-cerrar" id="compartir-cerrar" aria-label="Cerrar">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </div>
+  <div class="compartir-redes">
+    <a class="compartir-red" id="cmp-whatsapp" target="_blank" rel="noopener noreferrer">
+      <span class="compartir-ico" style="background-color:#25d366"><svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 1.67c2.2 0 4.26.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.26-8.24zM8.53 7.33c-.16 0-.43.06-.66.31-.22.25-.87.86-.87 2.07 0 1.22.89 2.39 1 2.56.14.17 1.76 2.67 4.25 3.73.59.27 1.05.42 1.41.53.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.27-.25-.14-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.12-.17.25-.64.8-.78.96-.14.17-.29.19-.53.07-.25-.14-1.04-.38-1.97-1.22-.73-.65-1.22-1.45-1.36-1.69-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.42.08-.17.04-.31-.02-.43-.06-.12-.55-1.34-.76-1.83-.2-.48-.4-.41-.55-.42h-.47z"/></svg></span>
+      <span>Whatsapp</span>
+    </a>
+    <a class="compartir-red" id="cmp-facebook" target="_blank" rel="noopener noreferrer">
+      <span class="compartir-ico" style="background-color:#1877f2"><svg viewBox="0 0 24 24"><path d="M13.4 21.5v-8h2.7l.4-3.2h-3.1V8.4c0-.9.3-1.5 1.6-1.5h1.7V4.1c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.4v3.2h2.8v8h3.2z"/></svg></span>
+      <span>Facebook</span>
+    </a>
+    <a class="compartir-red" id="cmp-x" target="_blank" rel="noopener noreferrer">
+      <span class="compartir-ico" style="background-color:#0a0a0a;border:1px solid #2a2a2a"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
+      <span>X</span>
+    </a>
+    <a class="compartir-red" id="cmp-telegram" target="_blank" rel="noopener noreferrer">
+      <span class="compartir-ico" style="background-color:#229ed9"><svg viewBox="0 0 24 24"><path d="M20.67 4.13 3.1 10.9c-1.2.48-1.19 1.15-.22 1.45l4.51 1.41 1.74 5.3c.21.58.1.81.71.81.47 0 .68-.21.94-.47l2.17-2.11 4.52 3.34c.83.46 1.43.22 1.64-.77l2.96-13.96c.3-1.21-.46-1.76-1.4-1.33zM9.2 13.28l8.64-5.45c.41-.25.78-.12.47.16l-7.2 6.5-.28 3-1.63-4.21z"/></svg></span>
+      <span>Telegram</span>
+    </a>
+  </div>
+  <div class="compartir-enlace">
+    <input type="text" class="compartir-url" id="compartir-url" readonly aria-label="Enlace para compartir">
+    <button type="button" class="compartir-copiar" id="compartir-copiar">Copiar</button>
+  </div>
+</div>
+
+  <div id="notificacion" class="notificacion">
+    <span id="notificacionTexto">Añadido a favoritos</span>
+    <span class="notificacion-icono material-icons-outlined">check</span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script>
+
+    // El logo, la meta y la sinopsis de cada slide ahora son manuales
+    // (escritos directamente en el HTML), sin depender de la API de TMDB.
+    const CONFIG = {
+      swiperOptions: {
+        loop: true,
+        autoplay: { delay: 5000, disableOnInteraction: false },
+        pagination: { el: '.swiper-pagination', clickable: true },
+        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+        effect: 'slide', speed: 800, lazy: true
+      }
+    };
+
+    let swiper;
+
+    function initSwiper() {
+      swiper = new Swiper('.swiper', CONFIG.swiperOptions);
+    }
+
+    function syncIcons(page) {
+      const footerHomeIcon = document.getElementById('footerHomeIcon');
+      const footerFavIcon  = document.getElementById('footerFavIcon');
+      const headerFavIcon  = document.getElementById('headerFavIcon');
+
+      // Menú inferior: los íconos siempre son de contorno (vacíos); el activo solo se marca con el color
+      if (footerHomeIcon) {
+        footerHomeIcon.className = 'material-icons-outlined';
+        footerHomeIcon.textContent = 'home';
+      }
+      if (footerFavIcon) footerFavIcon.textContent = 'bookmark_border';
+      if (headerFavIcon)
+        headerFavIcon.textContent = page === 'favorites' ? 'bookmark' : 'bookmark_border';
+    }
+
+    function syncHeaderActive(page) {
+      document.querySelectorAll('.header-icon').forEach(icon => icon.classList.remove('active'));
+      const active = document.querySelector(`.header-icon[data-header-page="${page}"]`);
+      if (active) active.classList.add('active');
+    }
+
+    function initNavigation() {
+      const navItems = document.querySelectorAll('.nav-item');
+      const activeNav = 'home'; // esta página es Inicio
+
+      navItems.forEach(item => {
+        const page = item.dataset.page;
+        if (page === activeNav) item.classList.add('active');
+        item.addEventListener('click', () => {
+          navItems.forEach(i => {
+            i.classList.remove('active');
+            i.removeAttribute('aria-current');
+          });
+          item.classList.add('active');
+          item.setAttribute('aria-current', 'page');
+          localStorage.setItem('activeNavPage', page);
+          syncHeaderActive(page);
+          syncIcons(page);
+        });
+      });
+
+      document.querySelectorAll('.header-icon').forEach(icon => {
+        icon.addEventListener('click', () => {
+          const page = icon.dataset.headerPage;
+          if (!page || page === 'notifications') return;
+          document.querySelectorAll('.header-icon').forEach(i => i.classList.remove('active'));
+          icon.classList.add('active');
+          navItems.forEach(i => {
+            i.classList.remove('active');
+            i.removeAttribute('aria-current');
+            if (i.dataset.page === page) {
+              i.classList.add('active');
+              i.setAttribute('aria-current', 'page');
+            }
+          });
+          localStorage.setItem('activeNavPage', page);
+          syncIcons(page);
+        });
+      });
+
+      syncHeaderActive(activeNav);
+      syncIcons(activeNav);
+    }
+
+    function initProfileImage() {
+      const footerIcon = document.getElementById('footerIconImg');
+      const headerIcon = document.getElementById('headerProfileImg');
+      const storedImage = localStorage.getItem('profileImage');
+      if (storedImage) {
+        if (footerIcon) footerIcon.src = storedImage;
+        if (headerIcon) headerIcon.src = storedImage;
+      }
+    }
+
+    function loadContinuarViendo() {
+      let hist = [];
+      try { hist = JSON.parse(localStorage.getItem('historial_global') || '[]'); } catch(e) { hist = []; }
+      hist = hist.filter(item => item.progreso > 0);
+
+      const section = document.getElementById('continuar-viendo');
+      const list    = document.getElementById('cv-list');
+
+      if (!hist.length) { section.style.display = 'none'; return; }
+
+      list.innerHTML = '';
+      section.style.display = 'block';
+      hist.forEach(item => buildCvCard(item, list));
+    }
+
+    function buildCvCard(item, container) {
+      const card = document.createElement('a');
+      card.className = 'cv-card';
+      card.href = item.link || '#';
+      card.dataset.id = item.id;
+
+      // Solo se muestra el subtítulo si viene informado (ej. "T1 E1: ...").
+      // Las películas guardan subtitulo vacío, así que no se pinta nada
+      // debajo del título en ese caso.
+      const sub = item.subtitulo || '';
+      card.innerHTML = `
+        <div class="cv-thumb">
+          <img src="${item.imagen}" alt="${item.titulo}" loading="lazy"
+               onerror="this.onerror=null;this.src='https://via.placeholder.com/320x180/111/444?text=Sin+imagen';">
+          <div class="cv-play"><span class="material-icons">play_arrow</span></div>
+          <div class="cv-progress-track">
+            <div class="cv-progress-fill" style="width:${item.progreso}%"></div>
+          </div>
+          <button class="cv-remove" type="button" title="Opciones" aria-label="Opciones de ${item.titulo}">
+            <span class="material-icons" aria-hidden="true">more_vert</span>
+          </button>
+        </div>
+        <div class="cv-info">
+          <p class="cv-title">${item.titulo}</p>
+          ${sub ? `<p class="cv-sub">${sub}</p>` : ''}
+        </div>`;
+
+      card.querySelector('.cv-remove').addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        openCvConfirm(item.id, card, item.titulo, item.subtitulo);
+      });
+      container.appendChild(card);
+    }
+
+    let cvPendingId = null, cvPendingCard = null;
+
+    let cvScrollY = 0;
+
+    function openCvConfirm(id, cardEl, titulo, subtitulo) {
+      cvScrollY = window.scrollY;
+      cvPendingId = id;
+      cvPendingCard = cardEl;
+      document.getElementById('cvSheetName').textContent = titulo || '';
+      document.getElementById('cvSheetSub').textContent = subtitulo || '';
+      const sheet = document.getElementById('cvSheet');
+      sheet.classList.add('open');
+      sheet.setAttribute('aria-hidden', 'false');
+      document.getElementById('cvSheetBackdrop').classList.add('open');
+      document.documentElement.classList.add('cv-sheet-open');
+    }
+
+    function closeCvConfirm() {
+      const sheet = document.getElementById('cvSheet');
+      sheet.classList.remove('open');
+      sheet.setAttribute('aria-hidden', 'true');
+      document.getElementById('cvSheetBackdrop').classList.remove('open');
+      document.documentElement.classList.remove('cv-sheet-open');
+      if (Math.abs(window.scrollY - cvScrollY) > 1) window.scrollTo({ top: cvScrollY, behavior: 'instant' });
+      cvPendingId = null;
+      cvPendingCard = null;
+    }
+
+    function removeFromHistorial(id, cardEl) {
+      cardEl.remove();
+      let hist = [];
+      try { hist = JSON.parse(localStorage.getItem('historial_global') || '[]'); } catch(e) { hist = []; }
+      hist = hist.filter(h => h.id !== id);
+      localStorage.setItem('historial_global', JSON.stringify(hist));
+      if (!document.getElementById('cv-list').children.length) {
+        document.getElementById('continuar-viendo').style.display = 'none';
+      }
+    }
+
+    document.getElementById('cvSheetRemove').addEventListener('click', () => {
+      if (cvPendingCard) removeFromHistorial(cvPendingId, cvPendingCard);
+      closeCvConfirm();
+    });
+    document.getElementById('cvSheetCancel').addEventListener('click', closeCvConfirm);
+    document.getElementById('cvSheetBackdrop').addEventListener('click', closeCvConfirm);
+    // Bloquea el scroll del fondo mientras el sheet está abierto, sin cambiar el layout
+    // (con overflow:hidden en html/body algunos WebView saltan al inicio de la página).
+    function bloquearScrollFondo(e) {
+      if (document.documentElement.classList.contains('cv-sheet-open')) e.preventDefault();
+    }
+    document.addEventListener('touchmove', bloquearScrollFondo, { passive: false });
+    document.addEventListener('wheel', bloquearScrollFondo, { passive: false });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeCvConfirm();
+    });
+
+    // Deslizar hacia abajo para cerrar el sheet
+    (function () {
+      const sheet = document.getElementById('cvSheet');
+      let startY = null, dy = 0;
+      sheet.addEventListener('touchstart', (e) => {
+        startY = e.touches[0].clientY; dy = 0;
+        sheet.style.transition = 'none';
+      }, { passive: true });
+      sheet.addEventListener('touchmove', (e) => {
+        if (startY === null) return;
+        dy = Math.max(0, e.touches[0].clientY - startY);
+        sheet.style.transform = `translateY(${dy}px)`;
+        e.preventDefault();
+      }, { passive: false });
+      sheet.addEventListener('touchend', () => {
+        if (startY === null) return;
+        sheet.style.transition = '';
+        sheet.style.transform = '';
+        if (dy > 80) closeCvConfirm();
+        startY = null;
+      });
+    })();
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initSwiper();
+      initNavigation();
+      initProfileImage();
+      loadContinuarViendo();
+    });
+
+    // Recarga "Continuar viendo" cada vez que la página vuelve a mostrarse,
+    // incluyendo cuando se restaura desde el bfcache (por ejemplo al volver
+    // del reproductor con history.back()), caso en el que DOMContentLoaded
+    // NO se vuelve a disparar y el localStorage podría haber cambiado mientras
+    // tanto.
+    window.addEventListener('pageshow', () => {
+      loadContinuarViendo();
+    });
+
+  </script>
+
+  <script>
+    // Ocultar/mostrar header y footer al hacer scroll, usando requestAnimationFrame
+    // para evitar recalcular estilos en cada evento de scroll (mejor rendimiento).
+    let lastScrollY = window.scrollY;
+    let scrollTicking = false;
+    const header = document.querySelector('.header');
+    const footer = document.querySelector('.footer');
+
+    function handleScroll() {
+      const currentScroll = window.scrollY;
+      if (currentScroll > lastScrollY && currentScroll > 80) {
+        header?.classList.add('header-hidden');
+        footer?.classList.add('footer-hidden');
+      } else {
+        header?.classList.remove('header-hidden');
+        footer?.classList.remove('footer-hidden');
+      }
+      lastScrollY = currentScroll;
+      scrollTicking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!scrollTicking) {
+        requestAnimationFrame(handleScroll);
+        scrollTicking = true;
+      }
+    }, { passive: true });
+  </script>
+
+  <!-- Géneros, sinopsis e imágenes desde TMDB (opcional) -->
+  <script>
+  // Pega aquí tu API key v3 de TMDB. Si la dejas vacía, se usan los textos e imágenes escritos en el HTML.
+  // Los slides con el atributo data-auto toman fondo, póster y logo directamente de TMDB.
+  const TMDB_KEY = '';
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    if (!TMDB_KEY) return;
+    const API = 'https://api.themoviedb.org/3/', IMG = 'https://image.tmdb.org/t/p/original';
+    const slides = [...document.querySelectorAll('.swiper-slide[data-tmdb]')];
+    const paths = [...new Set(slides.map(s => s.dataset.tmdb))];
+    const auto = new Set(slides.filter(s => s.hasAttribute('data-auto')).map(s => s.dataset.tmdb));
+    const info = {}, imgs = {};
+    const get = async url => { try { const r = await fetch(url); return r.ok ? r.json() : null; } catch (e) { return null; } };
+    await Promise.all(paths.map(async p => {
+      info[p] = await get(`${API}${p}?api_key=${TMDB_KEY}&language=es-MX`);
+      if (auto.has(p)) imgs[p] = await get(`${API}${p}/images?api_key=${TMDB_KEY}&include_image_language=es,en,null`);
+    }));
+    // mejor imagen: primero el idioma pedido (en orden) y dentro de él la más votada
+    const mejor = (arr, langs) => {
+      arr = (arr || []).slice().sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+      for (const l of langs) { const f = arr.find(x => x.iso_639_1 === l); if (f) return f; }
+      return arr[0];
+    };
+    slides.forEach(slide => {
+      const d = info[slide.dataset.tmdb];
+      if (d) {
+        const g = (d.genres || []).slice(0, 3).map(x => x.name).join(', ');
+        const gEl = slide.querySelector('.meta-genres');
+        if (g && gEl) gEl.textContent = g;
+        const dEl = slide.querySelector('.description');
+        if (d.overview && dEl) dEl.textContent = d.overview;
+      }
+      const im = imgs[slide.dataset.tmdb];
+      if (!im || !slide.hasAttribute('data-auto')) return;
+      const fondo = mejor(im.backdrops, [null]), poster = mejor(im.posters, ['es', 'en', null]), logo = mejor(im.logos, ['es', 'en']);
+      if (fondo) slide.style.setProperty('--bg-land', `url('${IMG}${fondo.file_path}')`);
+      if (poster) {
+        slide.style.setProperty('--bg', `url('${IMG}${poster.file_path}')`);
+        slide.dataset.poster = IMG + poster.file_path;
+      }
+      const t = slide.querySelector('.title-text');
+      if (logo && t) {
+        const img = document.createElement('img');
+        img.className = 'title-logo'; img.alt = slide.dataset.title; img.src = IMG + logo.file_path;
+        t.replaceWith(img);
+      }
+    });
+  });
+  </script>
+
+  <!-- Favoritos y compartir del carrusel (mismo sistema que la plantilla de series/películas) -->
+  <script>
+  (function () {
+    // Mismo esquema que la plantilla: localStorage "favoritos" = [{identificador, imagen, enlace, nombre}]
+    const FAV_KEY = 'favoritos';
+    const getFavs = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; } };
+    const setFavs = (l) => localStorage.setItem(FAV_KEY, JSON.stringify(l));
+    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const imgHtml = (src, alt) => '<img id="favoritoImagen" class="poster" src="' + esc(src) + '" alt="' + esc(alt) + '">';
+
+    // Migración única del formato anterior del index ("favoritos_global")
+    try {
+      const viejo = JSON.parse(localStorage.getItem('favoritos_global'));
+      if (Array.isArray(viejo)) {
+        const favs = getFavs();
+        viejo.forEach(o => {
+          if (o && o.id && !favs.some(f => f.identificador === o.id))
+            favs.push({ identificador: o.id, imagen: imgHtml(o.imagen, o.titulo), enlace: o.link, nombre: o.titulo });
+        });
+        setFavs(favs);
+      }
+      localStorage.removeItem('favoritos_global');
+    } catch (e) {}
+
+    function info(slide) {
+      const m = (slide.getAttribute('style') || '').match(/--bg:\s*url\(['"]?([^'")]+)/);
+      return {
+        id: slide.dataset.id, titulo: slide.dataset.title,
+        imagen: slide.dataset.poster || (m ? m[1] : ''), link: slide.querySelector('.cta-button').getAttribute('href')
+      };
+    }
+
+    function paintFavs() {
+      const ids = getFavs().map(f => f.identificador);
+      document.querySelectorAll('.swiper-slide[data-id]').forEach(s => {
+        const b = s.querySelector('.fav-btn'); if (!b) return;
+        const on = ids.includes(s.dataset.id);
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on);
+        b.setAttribute('aria-label', on ? 'Quitar de favoritos' : 'Añadir a favoritos');
+        b.querySelector('i').textContent = on ? 'bookmark' : 'bookmark_border';
+      });
+    }
+
+    let notifTimer;
+    function mostrarNotificacion(mensaje) {
+      const n = document.getElementById('notificacion');
+      document.getElementById('notificacionTexto').innerText = mensaje;
+      n.style.bottom = '80px';
+      clearTimeout(notifTimer);
+      notifTimer = setTimeout(() => { n.style.bottom = '-100px'; }, 3000);
+    }
+
+    function toggleFav(d) {
+      let favs = getFavs();
+      if (favs.some(f => f.identificador === d.id)) {
+        favs = favs.filter(f => f.identificador !== d.id);
+        mostrarNotificacion('Se eliminó de favoritos');
+      } else {
+        favs.push({ identificador: d.id, imagen: imgHtml(d.imagen, d.titulo), enlace: d.link, nombre: d.titulo });
+        mostrarNotificacion('Se añadió a favoritos');
+      }
+      setFavs(favs);
+      paintFavs();
+    }
+
+    // ---------- Compartir: bottom sheet en navegador web, compartir nativo en la app (WebView) ----------
+    const sheet = document.getElementById('compartir-sheet');
+    const overlay = document.getElementById('compartir-overlay');
+    const inputUrl = document.getElementById('compartir-url');
+    const btnCopiar = document.getElementById('compartir-copiar');
+    const btnCerrar = document.getElementById('compartir-cerrar');
+    document.body.appendChild(overlay);
+    document.body.appendChild(sheet);
+
+    const esWebView = /\bwv\)/i.test(navigator.userAgent || '');
+
+    function abrirCompartir(titulo, url) {
+      const texto = 'Estoy viendo ' + titulo;
+      const u = encodeURIComponent(url);
+      document.getElementById('cmp-whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url);
+      document.getElementById('cmp-facebook').href = 'https://www.facebook.com/sharer/sharer.php?u=' + u;
+      document.getElementById('cmp-x').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(texto) + '&url=' + u;
+      document.getElementById('cmp-telegram').href = 'https://t.me/share/url?url=' + u + '&text=' + encodeURIComponent(texto);
+      inputUrl.value = url;
+      btnCopiar.textContent = 'Copiar';
+      sheet.style.transform = '';
+      overlay.classList.add('visible');
+      sheet.classList.add('visible');
+    }
+    function cerrarCompartir() {
+      overlay.classList.remove('visible');
+      sheet.classList.remove('visible');
+      sheet.style.transform = '';
+      sheet.style.transition = '';
+    }
+    function copiarFallback(texto) {
+      const ta = document.createElement('textarea');
+      ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+    function avisarCopiado(ok) {
+      btnCopiar.textContent = ok ? 'Copiado' : 'Error';
+      setTimeout(() => { btnCopiar.textContent = 'Copiar'; }, 1800);
+    }
+    btnCopiar.addEventListener('click', () => {
+      const url = inputUrl.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => avisarCopiado(true)).catch(() => avisarCopiado(copiarFallback(url)));
+      } else avisarCopiado(copiarFallback(url));
+    });
+    inputUrl.addEventListener('focus', () => inputUrl.select());
+    btnCerrar.addEventListener('click', cerrarCompartir);
+    overlay.addEventListener('click', cerrarCompartir);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarCompartir(); });
+    sheet.querySelectorAll('.compartir-red').forEach(a => a.addEventListener('click', () => setTimeout(cerrarCompartir, 150)));
+
+    // Deslizar hacia abajo para cerrar
+    let y0 = null, dy = 0;
+    sheet.addEventListener('touchstart', (e) => {
+      if (e.target === inputUrl) { y0 = null; return; }
+      y0 = e.touches[0].clientY; dy = 0; sheet.style.transition = 'none';
+    }, { passive: true });
+    sheet.addEventListener('touchmove', (e) => {
+      if (y0 === null) return;
+      dy = e.touches[0].clientY - y0;
+      sheet.style.transform = dy > 0 ? 'translateY(' + dy + 'px)' : '';
+    }, { passive: true });
+    sheet.addEventListener('touchend', () => {
+      if (y0 === null) return;
+      sheet.style.transition = '';
+      if (dy > 90) cerrarCompartir(); else sheet.style.transform = '';
+      y0 = null; dy = 0;
+    });
+
+    function compartir(d) {
+      if (esWebView) {
+        // Dentro de la app: compartir nativo (igual que la plantilla)
+        const txt = 'Estoy viendo ' + d.titulo + ' en esta app \uD83D\uDE0E\nDescargala acá: https://miappcreator.com/' + d.id;
+        window.location.href = 'http://action_share?text=' + encodeURIComponent(txt);
+      } else {
+        abrirCompartir(d.titulo, new URL(d.link, location.href).href);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const share = e.target.closest('.share-btn'), fav = e.target.closest('.fav-btn');
+      if (!share && !fav) return;
+      const d = info((share || fav).closest('.swiper-slide'));
+      if (fav) toggleFav(d); else compartir(d);
+    });
+
+    document.addEventListener('DOMContentLoaded', paintFavs);
+    window.addEventListener('pageshow', paintFavs);
+  })();
+  </script>
+
+  <!-- Categorías del menú de PC (horizontal) -->
+  <script>
+  (function () {
+    const cats = ['Acción y aventura','Animación','Ciencia ficción y fantasía','Comedia','Crimen','Drama',
+                  'Familia','Infantil','Misterio','Guerra y política'];
+    const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+                       .trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+    document.getElementById('dropCats').innerHTML =
+      cats.map(c => `<a href="categoria.html?c=${slug(c)}">${c}</a>`).join('');
+  })();
+  </script>
+
+  <!-- Secciones automáticas: se llenan solas con lo que agregues en catalogo.js -->
+  <script src="catalogo.js"></script>
+  <script>
+  (function () {
+    const MAX = 12;               // títulos por sección
+    const NUEVOS_ARRIBA = true;   // true: lo último que agregas va ARRIBA en catalogo.js (false: abajo)
+    const SIN_IMAGEN = 'https://via.placeholder.com/280x420/1a1a1a/666?text=Sin+imagen';
+
+    const lista = Array.isArray(window.CATALOGO) ? window.CATALOGO.filter(x => x && x.titulo) : [];
+    if (!lista.length) return;    // si catalogo.js no carga o está vacío, las secciones se quedan ocultas
+
+    const slug = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+                       .trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const abs = u => { u = String(u || ''); return u.charAt(0) === '/' ? 'https://image.tmdb.org/t/p/original' + u : u; };
+    const chica = u => String(u || '').replace('/t/p/original/', '/t/p/w500/');
+
+    // Clásicos: lo que marques con clasico: true (o la etiqueta "Clásicos") en catalogo.js, más esta lista.
+    // Un nombre con * al final incluye todo lo que empiece así (heidi* = "Heidi, la niña de los Alpes");
+    // sin * tiene que ser el título exacto (así "Dragon Ball Super" no cuenta como clásico).
+    const CLASICOS = [
+      'dragon ball', 'dragon ball z', 'dragon ball gt', 'heidi*', 'remi*', 'marco*', 'candy candy*', 'saint seiya*',
+      'los caballeros del zodiaco*', 'sailor moon*', 'doraemon*', 'supercampeones*', 'captain tsubasa*', 'mazinger*',
+      'slam dunk*', 'ranma*', 'yu yu hakusho*', 'rurouni kenshin*', 'samurai x*', 'inuyasha*'
+    ].map(c => c.endsWith('*') ? { n: slug(c.slice(0, -1)), inicio: true } : { n: slug(c), inicio: false });
+    const esClasico = (it, tags) => it.clasico === true || tags.includes('clasico') || tags.includes('clasicos') ||
+      CLASICOS.some(c => { const t = slug(it.titulo); return t === c.n || (c.inicio && t.indexOf(c.n + '-') === 0); });
+
+    const items = lista.map((it, i) => {
+      const tags = (it.tags || []).map(slug);
+      return {
+        i, titulo: String(it.titulo), link: it.link || '#', poster: abs(it.poster) || abs(it.fondo),
+        pelicula: it.tipo === 'pelicula',
+        live: it.liveAction === true || tags.includes('live-action') || tags.includes('liveaction'),
+        dragonball: /dragon\s*ball/i.test(it.titulo),
+        clasico: esClasico(it, tags),
+        pop: it.popular === true ? 1e9 : (Number(it.popularidad) || 0)
+      };
+    });
+    // lo más nuevo primero
+    const nuevos = items.slice().sort((a, b) => NUEVOS_ARRIBA ? a.i - b.i : b.i - a.i);
+
+    const SECCIONES = {
+      // popular: primero los marcados con popular: true, luego por popularidad de TMDB (si el generador la trae)
+      popular:    () => nuevos.filter(x => !x.live).sort((a, b) => b.pop - a.pop),
+      recientes:  () => nuevos.filter(x => !x.live && !x.pelicula && !x.clasico),
+      dragonball: () => nuevos.filter(x => x.dragonball && !x.live),
+      clasicos:   () => nuevos.filter(x => x.clasico && !x.live),
+      peliculas:  () => nuevos.filter(x => x.pelicula && !x.live),
+      liveaction: () => nuevos.filter(x => x.live)
+    };
+
+    function tarjeta(x) {
+      const item = document.createElement('div'); item.className = 'series-item';
+      const a = document.createElement('a'); a.href = x.link;
+      const img = document.createElement('img');
+      img.alt = x.titulo; img.loading = 'lazy';
+      img.onerror = function () { this.onerror = null; this.src = SIN_IMAGEN; };
+      img.src = x.poster ? chica(x.poster) : SIN_IMAGEN;
+      const info = document.createElement('div'); info.className = 'series-info';
+      const h4 = document.createElement('h4'); h4.textContent = x.titulo;
+      info.appendChild(h4); a.appendChild(img); a.appendChild(info); item.appendChild(a);
+      return item;
+    }
+
+    Object.keys(SECCIONES).forEach(k => {
+      const sec = document.querySelector('[data-seccion="' + k + '"]');
+      if (!sec) return;
+      const datos = SECCIONES[k]().slice(0, MAX);
+      const cont = sec.querySelector('.series-list');
+      if (!datos.length) { sec.hidden = true; return; }   // sin títulos: la sección no se muestra
+      sec.hidden = false;
+      cont.textContent = '';
+      datos.forEach(x => cont.appendChild(tarjeta(x)));
+    });
+  })();
+  </script>
+</body>
+</html>

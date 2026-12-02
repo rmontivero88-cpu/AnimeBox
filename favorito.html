@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Favoritos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    :root {
+      --bg:            #000000;
+      --surface:       rgba(255,255,255,0.04);
+      --surface-2:     rgba(255,255,255,0.07);
+      --border:        rgba(255,255,255,0.07);
+      --red:           #e63946;
+      --red-soft:      rgba(230,57,70,0.12);
+      --text:          #ffffff;
+      --text2:         rgba(255,255,255,0.5);
+      --text3:         rgba(255,255,255,0.25);
+      --ease:          cubic-bezier(0.25,0.46,0.45,0.94);
+      --color-primary: #8b5cf6;
+      --footer-height: 86px;
+      --transition-speed: 0.3s;
+    }
+
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: var(--footer-height);
+    }
+
+    /* ── HEADER ── */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(0,0,0,0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: calc(14px + max(env(safe-area-inset-top, 0px), var(--status-bar, 28px))) 16px 14px;
+  display: flex;
+  align-items: center;
+}
+    .header-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    /* ── MAIN ── */
+    main {
+      flex: 1;
+      padding: 8px 0 32px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex: 1;
+      padding: 80px 20px;
+      text-align: center;
+    }
+    .empty-state.visible { display: flex; }
+    .empty-icon {
+      width: 76px; height: 76px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text3);
+      margin-bottom: 4px;
+    }
+    .empty-icon .material-icons-round { font-size: 30px; }
+    .empty-state h2 { font-size: 17px; font-weight: 700; }
+    .empty-state p  { font-size: 13px; color: var(--text2); line-height: 1.65; max-width: 220px; }
+
+    /* ── LIST ── */
+    #favoritoInfo { display: flex; flex-direction: column; }
+    .favorito-link { text-decoration: none; display: block; }
+    .favorito-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s var(--ease);
+      cursor: pointer;
+      animation: slideIn 0.32s var(--ease) both;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .favorito-item:last-child { border-bottom: none; }
+    @keyframes slideIn {
+      from { opacity:0; transform:translateY(10px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .favorito-item:active { background: rgba(255,255,255,0.03); }
+
+    .favorito-img-wrap {
+      position: relative;
+      flex-shrink: 0;
+      width: 150px; height: 84px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .favorito-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .img-fallback {
+      display: none;
+      width: 100%; height: 100%;
+      align-items: center;
+      justify-content: center;
+      color: var(--text3);
+    }
+    .img-fallback .material-icons-round { font-size: 24px; }
+
+    .favorito-text { flex: 1; overflow: hidden; }
+    .favorito-nombre {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .more-btn {
+      flex-shrink: 0;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .more-btn .material-icons-round { font-size: 20px; }
+    .more-btn:active { background: var(--surface-2); color: var(--text); }
+
+    /* ── MODAL CENTRADO ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 1100;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-overlay.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+.modal {
+  width: 100%;
+  max-width: 310px;
+  background: #000000;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 22px;
+  overflow: hidden;
+  animation: modalPop 0.26s cubic-bezier(0.34,1.46,0.64,1);
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  padding: 4px 16px 20px;
+}
+a, a:focus, a:active {
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+    @keyframes modalPop {
+      from { opacity:0; transform:scale(0.85); }
+      to   { opacity:1; transform:scale(1); }
+    }
+
+    .modal-body {
+      padding: 28px 24px 20px;
+      text-align: center;
+    }
+    .modal-icon-wrap {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--red-soft);
+      border: 1px solid rgba(230,57,70,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .modal-icon-wrap .material-icons-round { color: var(--red); font-size: 24px; }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .modal-desc {
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+    .modal-desc strong { color: var(--text); font-weight: 600; }
+
+    
+    .modal-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.12s;
+      -webkit-tap-highlight-color: transparent;
+      letter-spacing: -0.1px;
+    }
+    .modal-btn:active { opacity: 0.72; transform: scale(0.97); }
+    .modal-btn-danger  { background: var(--red); color: #fff; }
+    .modal-btn-cancel  { background: rgba(255,255,255,0.07); color: var(--text2); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--footer-height) + 12px);
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(18,18,24,0.96);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 20px;
+      border-radius: 30px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s, transform 0.28s var(--ease);
+      white-space: nowrap;
+      z-index: 999;
+      backdrop-filter: blur(12px);
+    }
+    .toast.show { opacity:1; transform: translateX(-50%) translateY(0); }
+
+    /* ── FOOTER ── */
+    .footer {
+      position: fixed; left: 14px; right: 14px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      height: 64px;
+      z-index: 1000;
+      transition: transform 0.35s ease;
+      background: rgba(15,17,23,.82);
+      -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 32px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.55);
+      overflow: hidden;
+    }
+    .bottom-nav {
+      display: flex; justify-content: space-around; align-items: center;
+      height: 100%; padding: 0 4px;
+    }
+    .nav-item {
+      font-family: 'Roboto', sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #7a7f8e;
+      font-size: 11px; text-decoration: none;
+      flex: 1; gap: 5px;
+      position: relative;
+      transition: color 0.18s ease;
+      cursor: pointer;
+      padding: 6px 0;
+      pointer-events: all;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-item * { pointer-events: none; }
+    .nav-item i { font-size: 24px; line-height: 1; transition: color 0.18s ease; }
+    .nav-item span {
+      font-size: 11px; font-weight: 500;
+      line-height: normal; letter-spacing: normal;
+      transition: color 0.18s ease;
+    }
+    .nav-item img {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      object-fit: cover;
+      transition: border-color 0.18s ease;
+    }
+    .nav-item.active,
+    .nav-item.active i,
+    .nav-item.active span { color: var(--color-primary); }
+    .nav-item.active img  { border-color: var(--color-primary); }
+    @media (hover: hover) { .nav-item:hover { color: #bbb; } }
+    .nav-item:active { opacity: 0.65; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1 class="header-title">Mis favoritos</h1>
+  </header>
+
+  <main>
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">
+        <span class="material-icons-round">bookmark_border</span>
+      </div>
+      <h2>Sin favoritos aún</h2>
+      <p>Guardá películas o series para encontrarlas rápido acá.</p>
+    </div>
+    <div id="favoritoInfo" role="list"></div>
+  </main>
+
+  <!-- MODAL CENTRADO -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-body">
+        <div class="modal-icon-wrap">
+          <span class="material-icons-round">bookmark_remove</span>
+        </div>
+        <p class="modal-title">¿Quitar de favoritos?</p>
+        <p class="modal-desc">Se eliminará <strong id="modalNombre"></strong> de tu lista.</p>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-danger" onclick="confirmarQuitar()">Quitar</button>
+        <button class="modal-btn modal-btn-cancel" onclick="cerrarModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <a href="index.html" class="nav-item" data-page="home">
+        <i class="material-icons-outlined" id="footerHomeIcon" aria-hidden="true">home</i>
+        <span>Inicio</span>
+      </a>
+      <a href="explorar.html" class="nav-item" data-page="explore">
+        <i class="material-icons-outlined" id="footerExploreIcon" aria-hidden="true">grid_view</i>
+        <span>Explorar</span>
+      </a>
+      <a href="favorito.html" class="nav-item active" data-page="favorites" aria-current="page">
+        <i class="material-icons-outlined" id="footerFavIcon" aria-hidden="true">bookmark_border</i>
+        <span>Favoritos</span>
+      </a>
+      <a href="perfil.html" class="nav-item" data-page="profile">
+        <img id="footerIconImg" src="https://archive.org/download/img-photoroom/IMG-Photoroom_thumb.jpg" alt="Perfil">
+        <span>Perfil</span>
+      </a>
+    </nav>
+  </footer>
+
+  <script>
+    let selectedIndex = -1;
+
+    function mostrarToast(msg, dur = 2500) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._t);
+      t._t = setTimeout(() => t.classList.remove('show'), dur);
+    }
+
+    function getFavoritos() {
+      try { return JSON.parse(localStorage.getItem('favoritos')) || []; }
+      catch { return []; }
+    }
+    function setFavoritos(arr) {
+      localStorage.setItem('favoritos', JSON.stringify(arr));
+    }
+    function extraerImagenSrc(s) {
+      if (!s) return null;
+      const m = s.match(/src=["']([^"']+)["']/);
+      return m ? m[1] : (s.startsWith('http') ? s : null);
+    }
+
+    /* ── MODAL ── */
+    function abrirModal(index) {
+      const favs = getFavoritos();
+      selectedIndex = index;
+      document.getElementById('modalNombre').textContent = favs[index]?.nombre || 'este favorito';
+      document.getElementById('modalOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function cerrarModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+      selectedIndex = -1;
+    }
+    function confirmarQuitar() {
+      if (selectedIndex < 0) return;
+      const favs = getFavoritos();
+      const nombre = favs[selectedIndex]?.nombre || 'Favorito';
+      favs.splice(selectedIndex, 1);
+      setFavoritos(favs);
+      cerrarModal();
+      mostrarFavoritos();
+      mostrarToast(`"${nombre}" eliminado`);
+    }
+
+    document.getElementById('modalOverlay').addEventListener('click', e => {
+      if (e.target === e.currentTarget) cerrarModal();
+    });
+
+    /* ── RENDER LISTA ── */
+    function mostrarFavoritos() {
+      const lista     = document.getElementById('favoritoInfo');
+      const empty     = document.getElementById('emptyState');
+      const favoritos = getFavoritos();
+      lista.innerHTML = '';
+      if (favoritos.length === 0) { empty.classList.add('visible'); return; }
+      empty.classList.remove('visible');
+
+      favoritos.forEach((fav, i) => {
+        const link = document.createElement('a');
+        link.href = fav.enlace || '#';
+        link.classList.add('favorito-link');
+        link.setAttribute('role', 'listitem');
+
+        const item = document.createElement('div');
+        item.classList.add('favorito-item');
+        item.style.animationDelay = `${i * 40}ms`;
+
+        const imgWrap = document.createElement('div');
+        imgWrap.classList.add('favorito-img-wrap');
+        const imgSrc = extraerImagenSrc(fav.imagen);
+        const img = document.createElement('img');
+        img.alt = fav.nombre || '';
+        img.loading = 'lazy';
+        const fallback = document.createElement('div');
+        fallback.classList.add('img-fallback');
+        fallback.innerHTML = '<span class="material-icons-round">image_not_supported</span>';
+        if (imgSrc) {
+          img.src = imgSrc;
+          img.onerror = () => { img.style.display='none'; fallback.style.display='flex'; };
+        } else {
+          img.style.display = 'none';
+          fallback.style.display = 'flex';
+        }
+        imgWrap.appendChild(img);
+        imgWrap.appendChild(fallback);
+
+        const textDiv = document.createElement('div');
+        textDiv.classList.add('favorito-text');
+        const nombre = document.createElement('span');
+        nombre.classList.add('favorito-nombre');
+        nombre.textContent = fav.nombre || 'Sin título';
+        textDiv.appendChild(nombre);
+
+        const moreBtn = document.createElement('button');
+        moreBtn.classList.add('more-btn');
+        moreBtn.setAttribute('aria-label', 'Opciones');
+        moreBtn.innerHTML = '<span class="material-icons-round">more_vert</span>';
+        moreBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); abrirModal(i); };
+
+        item.appendChild(imgWrap);
+        item.appendChild(textDiv);
+        item.appendChild(moreBtn);
+        link.appendChild(item);
+        lista.appendChild(link);
+      });
+    }
+
+    /* ── NAVEGACIÓN ── */
+    function initNavigation() {
+      localStorage.setItem('activeNavPage', 'favorites');
+    }
+
+    function initProfileImage() {
+      const footerIcon  = document.getElementById('footerIconImg');
+      const storedImage = localStorage.getItem('profileImage');
+      if (storedImage && footerIcon) footerIcon.src = storedImage;
+    }
+window.addEventListener('DOMContentLoaded', () => {
+  mostrarFavoritos();
+  initNavigation();
+  initProfileImage();
+});
+
+    window.addEventListener('storage', e => {
+      if (e.key === 'favoritos') mostrarFavoritos();
+      if (e.key === 'profileImage') {
+        const fi = document.getElementById('footerIconImg');
+        if (fi && e.newValue) fi.src = e.newValue;
+      }
+    });
+    window.addEventListener('favoritosActualizados', mostrarFavoritos);
+  </script>
+</body>
+</html>

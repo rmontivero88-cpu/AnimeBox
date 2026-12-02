@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Restablecer contraseña – Digital Knight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Orbitron:wght@900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070b1a;
+    --card: #101010;
+    --field: #222224;
+    --text: #ffffff;
+    --muted: #9a9aa2;
+    --cyan: #00f0ff;
+    --blue: #1e6bff;
+    --link: #2f8cff;
+    --error: #ff6b6b;
+    --ok: #4be3a0;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: 'Sora', Arial, sans-serif; }
+  body {
+    min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: calc(56px + env(safe-area-inset-top, 0px)) 20px calc(32px + env(safe-area-inset-bottom, 0px));
+    background:
+      linear-gradient(to bottom, rgba(7,11,26,.55), rgba(7,11,26,.92) 70%),
+      var(--bg-image, none) center / cover no-repeat fixed,
+      radial-gradient(circle at 20% 10%, #16224d 0, transparent 55%),
+      var(--bg);
+  }
+  .logo { text-align: center; margin-bottom: 26px; width: 100%; }
+  .logo img { max-width: 86%; height: auto; }
+  .logo-text { font-family: 'Orbitron', 'Sora', sans-serif; font-weight: 900; font-size: 34px; letter-spacing: .02em; color: var(--cyan); }
+  .logo-text b { color: var(--blue); font-weight: 900; }
+  .tagline { margin: 0 0 14px; text-align: center; font-size: 18px; font-weight: 600; line-height: 1.35; }
+  .sub { margin: 0 0 34px; text-align: center; font-size: 14px; color: #d4d4da; line-height: 1.5; max-width: 340px; }
+
+  .card {
+    width: 100%; max-width: 440px; background: var(--card);
+    border-radius: 22px; padding: 30px 24px 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  }
+  .card h1 { margin: 0 0 26px; text-align: center; font-size: 22px; font-weight: 600; }
+  .field { position: relative; margin-bottom: 14px; }
+  .field input {
+    width: 100%; height: 52px; border: 0; border-radius: 12px;
+    background: var(--field); color: var(--text);
+    padding: 0 16px; font: inherit; font-size: 15px; outline: none;
+  }
+  .field input::placeholder { color: #7d7d85; }
+  .field input:focus-visible { box-shadow: 0 0 0 2px var(--cyan); }
+  .field.has-eye input { padding-right: 52px; }
+  .eye {
+    position: absolute; right: 6px; top: 6px; width: 40px; height: 40px;
+    display: grid; place-items: center; background: none; border: 0; color: #8a8a92; cursor: pointer; border-radius: 10px;
+  }
+  .eye:focus-visible { outline: 2px solid var(--cyan); }
+  .eye svg { width: 24px; height: 24px; }
+
+  .btn {
+    width: 100%; height: 52px; border: 0; border-radius: 12px; margin-top: 10px;
+    background: var(--cyan); color: #00131a; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+    transition: transform .12s, opacity .2s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn[disabled] { opacity: .55; cursor: default; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid #3a3a3e; margin-top: 12px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+  .link { display: block; width: 100%; background: none; border: 0; padding: 12px 0 0; text-align: center; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+  .link.accent { color: var(--cyan); }
+  .link:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 6px; }
+
+  .msg { min-height: 20px; margin: 12px 0 0; text-align: center; font-size: 13px; line-height: 1.4; color: var(--error); }
+  .msg.ok { color: var(--ok); }
+
+  .privacy { margin-top: 30px; color: var(--link); font-size: 15px; text-decoration: none; }
+
+  .hidden { display: none !important; }
+  a.btn { text-decoration: none; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+
+<div class="logo" id="logo"></div>
+
+<main class="card">
+  <h1 id="titulo">Restablece tu contraseña</h1>
+
+  <form id="form" novalidate class="hidden">
+    <div class="field has-eye">
+      <input id="password" type="password" autocomplete="new-password" placeholder="Nueva contraseña" aria-label="Nueva contraseña">
+      <button type="button" class="eye" id="eye" aria-label="Mostrar contraseña">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <button class="btn" id="submit" type="submit">Actualizar contraseña</button>
+  </form>
+
+  <p class="msg" id="msg" role="status" aria-live="polite">Verificando enlace…</p>
+  <a class="btn hidden" id="goLogin" href="login.html">Ir a iniciar sesión</a>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+/* ============ CONFIGURA ESTO ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyDQNiwFaKBk9ajgFOYEyQhAM5pHHcq1d40",
+  authDomain: "animebox-99319.firebaseapp.com",
+  projectId: "animebox-99319",
+  appId: "1:969627577522:web:f26a2d7ec16929e48fadab"
+};
+const LOGO_URL     = "";   // URL de tu logo (vacío = logo de texto)
+const BG_IMAGE_URL = "";   // URL del fondo de pósters (opcional)
+/* ======================================== */
+
+const $ = (id) => document.getElementById(id);
+$('logo').innerHTML = LOGO_URL
+  ? '<img src="' + LOGO_URL + '" alt="Digital Knight">'
+  : '<span class="logo-text">DIGITAL<b>KNIGHT</b></span>';
+if (BG_IMAGE_URL) document.body.style.setProperty('--bg-image', 'url("' + BG_IMAGE_URL + '")');
+
+function setMsg(text, ok) { $('msg').textContent = text || ''; $('msg').className = 'msg' + (ok ? ' ok' : ''); }
+function fallo(text) { $('form').classList.add('hidden'); setMsg(text); $('goLogin').textContent = 'Volver a iniciar sesión'; $('goLogin').classList.remove('hidden'); }
+
+$('eye').addEventListener('click', () => { const p = $('password'); p.type = p.type === 'password' ? 'text' : 'password'; });
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+const params = new URLSearchParams(location.search);
+const code = params.get('oobCode');
+const mode = params.get('mode');
+
+if (!code || (mode && mode !== 'resetPassword')) {
+  fallo('El enlace no es válido. Solicita uno nuevo desde "¿Olvidaste tu contraseña?".');
+} else {
+  auth.verifyPasswordResetCode(code)
+    .then(() => { setMsg(''); $('form').classList.remove('hidden'); })
+    .catch(() => fallo('El enlace no es válido o ya venció. Solicita uno nuevo desde "¿Olvidaste tu contraseña?".'));
+}
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pass = $('password').value;
+  if (pass.length < 6) { setMsg('La contraseña debe tener al menos 6 caracteres.'); return; }
+  $('submit').disabled = true;
+  setMsg('');
+  try {
+    await auth.confirmPasswordReset(code, pass);
+    $('form').classList.add('hidden');
+    $('titulo').textContent = 'Contraseña actualizada';
+    setMsg('Ya puedes iniciar sesión con tu nueva contraseña.', true);
+    $('goLogin').textContent = 'Iniciar sesión';
+    $('goLogin').classList.remove('hidden');
+  } catch (err) {
+    const m = {
+      'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
+      'auth/expired-action-code': 'El enlace venció. Solicita uno nuevo.',
+      'auth/invalid-action-code': 'El enlace ya fue usado o no es válido. Solicita uno nuevo.',
+      'auth/network-request-failed': 'Sin conexión. Revisa tu internet e inténtalo de nuevo.'
+    };
+    setMsg(m[err.code] || 'No se pudo actualizar. Inténtalo de nuevo.');
+    $('submit').disabled = false;
+  }
+});
+</script>
+</body>
+</html>

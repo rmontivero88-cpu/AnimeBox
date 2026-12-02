@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Explorar - ShinobiTV</title>
+  <link rel="preconnect" href="https://image.tmdb.org">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    :root {
+      --color-primary:#8b5cf6;
+      --bg:#000;
+      --muted:#9a9a9a;
+      --line:rgba(255,255,255,.14);
+      --sat: var(--safe-top, env(safe-area-inset-top, 24px));
+      --pad: 18px;
+      --gap: 14px;
+    }
+    html { background:var(--bg); scrollbar-width:none; }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display:none; width:0; }
+    body { background:var(--bg); color:#fff; font-family:'Roboto',sans-serif; min-height:100vh; overflow-x:hidden; }
+    a { color:inherit; text-decoration:none; }
+    button { font:inherit; color:inherit; background:none; border:none; cursor:pointer; }
+    :focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }
+
+    /* ---- Cabecera + tabs (fijas) ---- */
+    .top { position:fixed; top:0; left:0; right:0; z-index:30; background:var(--bg); padding-top:var(--sat); }
+    .bar { display:flex; align-items:center; justify-content:space-between; height:64px; padding:0 var(--pad); }
+    .bar { position:relative; }
+    .bar h1 { font-size:24px; font-weight:500; transition:opacity .2s; }
+    .bar .abrir-busq { display:flex; width:44px; height:44px; align-items:center; justify-content:center; margin-right:-8px; }
+    .bar .material-icons-outlined { font-size:30px; }
+
+    /* Buscador integrado: nace en la lupa (derecha) y se abre hacia la izquierda */
+    .buscador {
+      position:absolute; top:10px; bottom:10px; right:var(--pad); width:0; opacity:0; overflow:hidden; pointer-events:none;
+      display:flex; align-items:center; gap:4px; padding:0; background:#1b1b1b; border:1px solid var(--line); border-radius:22px;
+      transition:width .28s cubic-bezier(.2,.8,.2,1), opacity .2s;
+    }
+    .buscando .buscador { width:calc(100% - 2 * var(--pad)); opacity:1; pointer-events:auto; padding:0 4px 0 12px; }
+    .buscando .bar h1 { opacity:0; }
+    .buscando .abrir-busq { visibility:hidden; }
+    .buscador > .material-icons-outlined { font-size:22px; color:var(--muted); flex:none; }
+    .buscador input {
+      flex:1; min-width:0; height:100%; background:none; border:none; outline:none; color:#fff; font:inherit; font-size:16px;
+      -webkit-appearance:none; appearance:none;
+    }
+    .buscador input::-webkit-search-cancel-button { display:none; }
+    .buscador input::placeholder { color:var(--muted); }
+    .buscador .cerrar-busq { flex:none; width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:50%; }
+    .buscador .cerrar-busq .material-icons { font-size:22px; }
+    .buscando .tabs { display:none; }
+    .buscando main { padding-top:calc(var(--sat) + 64px + 18px); }
+    .buscando .pager { display:none; }
+    #resultados { padding:0 var(--pad); }
+    #resultados h2 { font-size:16px; font-weight:400; color:var(--muted); margin-bottom:16px; }
+    .tabs { display:flex; gap:6px; padding:0 8px; border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none; }
+    .tabs::-webkit-scrollbar { display:none; }
+    .tab {
+      position:relative; flex:0 0 auto; padding:14px 16px 15px; font-size:15px; font-weight:500; color:var(--muted);
+      white-space:nowrap;
+    }
+    .tab[aria-selected="true"] { color:#fff; font-weight:700; }
+    .tab[aria-selected="true"]::after {
+      content:""; position:absolute; left:12px; right:12px; bottom:-1px; height:3px; border-radius:3px 3px 0 0;
+      background:linear-gradient(90deg, #8b5cf6, #ec4899); box-shadow:0 0 12px rgba(139,92,246,.55);
+    }
+
+    main { padding:calc(var(--sat) + 64px + 50px + 18px) 0 calc(110px + env(safe-area-inset-bottom, 0px)); }
+
+    /* Pestañas deslizables: las dos páginas van lado a lado y siguen al dedo */
+    .pager { overflow:hidden; touch-action:pan-y; }
+    .track { display:flex; width:300%; align-items:flex-start; will-change:transform; }
+    .panel { width:33.3333%; flex:none; padding:0 var(--pad); }
+    .pager:not(.moving) .panel:not(.on) { height:0; overflow:hidden; } /* la pestaña oculta no alarga la página */
+    [hidden] { display:none !important; }
+
+    /* ---- Todo el anime ---- */
+    .fila-orden { position:relative; display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+    .fila-orden h2 { font-size:20px; font-weight:400; }
+    .orden-btn { width:44px; height:44px; display:flex; align-items:center; justify-content:center; margin-right:-8px; }
+    .orden-btn .material-icons { font-size:30px; }
+    .menu {
+      position:absolute; top:100%; right:0; z-index:5; width:180px; padding:6px 0;
+      background:#161616; border:1px solid var(--line); border-radius:14px; box-shadow:0 14px 30px rgba(0,0,0,.6);
+    }
+    .menu button { display:block; width:100%; height:42px; padding:0 16px; text-align:left; font-size:16px; }
+    .menu button:active { background:rgba(255,255,255,.06); }
+
+    .grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:20px var(--gap); }
+    .item { display:block; min-width:0; }
+    .thumb { position:relative; aspect-ratio:2/3; border-radius:6px; overflow:hidden; background:#111; }
+    .thumb img { width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .25s; }
+    .thumb.ok img { opacity:1; }
+    .thumb::before {
+      content:""; position:absolute; inset:0;
+      background:linear-gradient(90deg,#111 25%,#1f1f1f 37%,#111 63%); background-size:400px 100%; animation:sh 1.3s ease-in-out infinite;
+    }
+    .thumb.ok::before { display:none; }
+    @keyframes sh { from { background-position:-400px 0; } to { background-position:400px 0; } }
+    .item h3 { margin-top:10px; font-size:16px; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .item:active .thumb { opacity:.8; }
+
+    /* ---- Categorías ---- */
+    .cats { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--gap); }
+    .cat {
+      position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+      aspect-ratio:495/278; overflow:hidden; background:#151320; border-radius:6px;
+      text-align:center; padding:8px;
+    }
+    .cat::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.28)); }
+    .cat > * { position:relative; }
+    .cat .material-icons { font-size:34px; }
+    .cat span { font-size:15px; font-weight:400; letter-spacing:.2px; text-transform:uppercase; }
+    .cat:active { opacity:.8; }
+
+    .vacio { color:var(--muted); text-align:center; margin-top:60px; line-height:1.6; }
+
+    /* ---- Menú inferior flotante ---- */
+    .footer {
+      position:fixed; left:14px; right:14px; bottom:calc(12px + env(safe-area-inset-bottom, 0px)); height:64px; z-index:1000;
+      background:rgba(15,17,23,.82); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+      border:1px solid rgba(255,255,255,.10); border-radius:32px; box-shadow:0 10px 30px rgba(0,0,0,.55); overflow:hidden;
+    }
+    .bottom-nav { display:flex; justify-content:space-around; align-items:center; height:100%; padding:0 4px; }
+    .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:6px 0; color:#7a7f8e; font-size:11px; font-weight:500; }
+    .nav-item i { font-size:24px; }
+    .nav-item img { width:24px; height:24px; border-radius:50%; object-fit:cover; border:2px solid transparent; }
+    .nav-item.active, .nav-item.active i { color:var(--color-primary); }
+        .nav-item:active { opacity:.65; }
+
+    @media (min-width:700px) {
+      :root { --pad:32px; }
+      .grid { grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); }
+      .cats { grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <div class="bar">
+    <h1>Explorar</h1>
+    <button type="button" class="abrir-busq" id="abrirBusq" aria-label="Buscar"><i class="material-icons-outlined">search</i></button>
+    <form class="buscador" id="buscador" role="search" action="#" autocomplete="off">
+      <i class="material-icons-outlined" aria-hidden="true">search</i>
+      <input type="search" id="q" placeholder="Buscar anime o película" enterkeyhint="search" autocapitalize="off" spellcheck="false" aria-label="Buscar anime o película">
+      <button type="button" class="cerrar-busq" id="cerrarBusq" aria-label="Cerrar búsqueda"><i class="material-icons" aria-hidden="true">close</i></button>
+    </form>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-animes" data-tab="animes" aria-selected="true">Animes</button>
+    <button class="tab" role="tab" id="tab-peliculas" data-tab="peliculas" aria-selected="false">Películas</button>
+    <button class="tab" role="tab" id="tab-categorias" data-tab="categorias" aria-selected="false">Géneros de anime</button>
+  </div>
+</header>
+
+<main>
+  <section id="resultados" hidden aria-live="polite">
+    <h2 id="resTitulo"></h2>
+    <div class="grid" id="resGrid"></div>
+  </section>
+  <div class="pager" id="pager"><div class="track" id="track">
+  <section class="panel on" id="panel-animes" role="tabpanel" aria-labelledby="tab-animes">
+    <div class="fila-orden">
+      <h2 class="orden-titulo">Predeterminado</h2>
+      <button class="orden-btn" type="button" aria-label="Ordenar" aria-haspopup="true" aria-expanded="false">
+        <i class="material-icons">sort</i>
+      </button>
+      <div class="menu" hidden></div>
+    </div>
+    <div class="grid" data-tipo="serie"></div>
+    <p class="vacio" hidden></p>
+  </section>
+
+  <section class="panel" id="panel-peliculas" role="tabpanel" aria-labelledby="tab-peliculas" aria-hidden="true">
+    <div class="fila-orden">
+      <h2 class="orden-titulo">Predeterminado</h2>
+      <button class="orden-btn" type="button" aria-label="Ordenar" aria-haspopup="true" aria-expanded="false">
+        <i class="material-icons">sort</i>
+      </button>
+      <div class="menu" hidden></div>
+    </div>
+    <div class="grid" data-tipo="pelicula"></div>
+    <p class="vacio" hidden></p>
+  </section>
+
+  <section class="panel" id="panel-categorias" role="tabpanel" aria-labelledby="tab-categorias" aria-hidden="true">
+    <div class="cats" id="cats"></div>
+  </section>
+  </div></div>
+</main>
+
+<footer class="footer">
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <a href="index.html" class="nav-item" data-page="home">
+      <i class="material-icons-outlined" aria-hidden="true">home</i><span>Inicio</span>
+    </a>
+    <a href="explorar.html" class="nav-item active" data-page="explore" aria-current="page">
+      <i class="material-icons-outlined" aria-hidden="true">grid_view</i><span>Explorar</span>
+    </a>
+    <a href="favorito.html" class="nav-item" data-page="favorites">
+      <i class="material-icons-outlined" aria-hidden="true">bookmark_border</i><span>Favoritos</span>
+    </a>
+    <a href="perfil.html" class="nav-item" data-page="profile">
+      <img id="footerIconImg" src="https://archive.org/download/img-photoroom/IMG-Photoroom_thumb.jpg" alt="Perfil"><span>Perfil</span>
+    </a>
+  </nav>
+</footer>
+
+<script src="catalogo.js" onerror="window.__sinCatalogo=true"></script>
+<script>
+(function () {
+  'use strict';
+
+  // Géneros de anime (los de Crunchyroll): nombre, ícono y los dos colores del fondo.
+  // Los nombres deben escribirse igual que las etiquetas de catalogo.js.
+  var CATEGORIAS = [
+    ['Acción',               'whatshot',                 '#e53935', '#7f1512'],
+    ['Aventura',             'map',                      '#fb8c00', '#8a4300'],
+    ['Comedia',              'sentiment_very_satisfied', '#f9a825', '#8f5a00'],
+    ['Drama',                'heart_broken',             '#8e24aa', '#44115a'],
+    ['Fantasía',             'auto_fix_high',            '#5c6bc0', '#232d7a'],
+    ['Musical',              'music_note',               '#00acc1', '#005561'],
+    ['Romance',              'favorite',                 '#ec407a', '#7d1240'],
+    ['Ciencia ficción',      'satellite_alt',            '#039be5', '#01466d'],
+    ['Seinen',               'style',                    '#78909c', '#2c3a41'],
+    ['Shoujo',               'menu_book',                '#ff7043', '#8f2f14'],
+    ['Shounen',              'sports_mma',               '#2e7d32', '#0c3410'],
+    ['Recuentos de la vida', 'today',                    '#26a69a', '#0a4d46'],
+    ['Deportes',             'sports_soccer',            '#8bc34a', '#41621a'],
+    ['Sobrenatural',         'auto_awesome',             '#4527a0', '#1a0c4a'],
+    ['Thriller',             'flash_on',                 '#455a64', '#0d1316'],
+    ['Villanos',             'masks',                    '#880e4f', '#340420']
+  ];
+  var ORDENES = [['def', 'Predeterminado'], ['az', 'A - Z'], ['za', 'Z - A']];
+  var FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513"><rect width="100%" height="100%" fill="#151515"/>' +
+    '<text x="50%" y="50%" fill="#666" font-family="sans-serif" font-size="20" text-anchor="middle">Sin imagen</text></svg>');
+
+  function slug(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  function abs(u) { u = String(u || ''); return u.charAt(0) === '/' ? 'https://image.tmdb.org/t/p/original' + u : u; }
+  function liviana(u, w) { return String(u || '').replace(/\/t\/p\/original\//, '/t/p/' + w + '/'); }
+
+  var datos = (Array.isArray(window.CATALOGO) ? window.CATALOGO : [])
+    .filter(function (it) { return it && it.titulo; })
+    .map(function (it, i) {
+      return { idx: i, titulo: String(it.titulo), tipo: String(it.tipo || 'serie').toLowerCase(), link: it.link || '#', poster: abs(it.poster), fondo: abs(it.fondo),
+               tags: new Set((it.tags || []).map(slug)) };
+    });
+
+  var orden = 'def';
+
+  // ---- Todo el anime: series y películas ----
+  function tarjeta(it, i) {
+    var a = document.createElement('a'); a.className = 'item'; a.href = it.link;
+    var box = document.createElement('div'); box.className = 'thumb';
+    var img = new Image(); img.alt = ''; img.decoding = 'async'; img.width = 342; img.height = 513;
+    img.loading = i < 6 ? 'eager' : 'lazy';
+    var src = it.poster || it.fondo, paso = 0;
+    img.addEventListener('load', function () { box.classList.add('ok'); });
+    img.addEventListener('error', function () {
+      paso++;
+      if (paso === 1 && src && img.src !== src) img.src = src; else if (paso <= 2) img.src = FALLBACK; else box.classList.add('ok');
+    });
+    img.src = src ? liviana(src, 'w500') : FALLBACK;
+    box.appendChild(img);
+    var h = document.createElement('h3'); h.textContent = it.titulo;
+    a.appendChild(box); a.appendChild(h);
+    return a;
+  }
+  var VACIOS = { serie: 'Todavía no hay animes en el catálogo.', pelicula: 'Todavía no hay películas en el catálogo.' };
+  function pintarTodo() {
+    var nombreOrden = ORDENES.filter(function (o) { return o[0] === orden; })[0][1];
+    [].forEach.call(document.querySelectorAll('.grid[data-tipo]'), function (g) {
+      var tipo = g.dataset.tipo, panel = g.closest('.panel');
+      var l = datos.filter(function (d) { return tipo === 'pelicula' ? d.tipo === 'pelicula' : d.tipo !== 'pelicula'; })
+        .sort(function (x, y) {
+          if (orden === 'az') return x.titulo.localeCompare(y.titulo, 'es');
+          if (orden === 'za') return y.titulo.localeCompare(x.titulo, 'es');
+          return x.idx - y.idx;
+        });
+      g.textContent = '';
+      l.forEach(function (it, i) { g.appendChild(tarjeta(it, i)); });
+      var v = panel.querySelector('.vacio');
+      v.hidden = l.length > 0;
+      v.textContent = window.__sinCatalogo ? 'No se pudo cargar el catálogo. Revisa que catalogo.js esté junto a esta página.' : VACIOS[tipo];
+      panel.querySelector('.orden-titulo').textContent = nombreOrden;
+    });
+  }
+
+  // ---- Categorías ----
+  function pintarCats() {
+    var $c = document.getElementById('cats'); $c.textContent = '';
+    CATEGORIAS.forEach(function (c) {
+      var a = document.createElement('a'); a.className = 'cat'; a.href = 'categoria.html?c=' + slug(c[0]);
+      a.style.backgroundImage = 'linear-gradient(135deg, ' + c[2] + ', ' + c[3] + ')';
+      var i = document.createElement('i'); i.className = 'material-icons'; i.setAttribute('aria-hidden', 'true'); i.textContent = c[1];
+      var s = document.createElement('span'); s.textContent = c[0];
+      a.appendChild(i); a.appendChild(s); $c.appendChild(a);
+    });
+  }
+
+  // ---- Tabs deslizables (el hash permite volver desde una categoría a la misma pestaña) ----
+  var tabs = [].slice.call(document.querySelectorAll('.tab'));
+  var HASHES = ['', '#peliculas', '#categorias'];
+  var $pager = document.getElementById('pager'), $track = document.getElementById('track');
+  var panels = [document.getElementById('panel-animes'), document.getElementById('panel-peliculas'), document.getElementById('panel-categorias')];
+  var actual = 0, finTimer;
+
+  function mover(dx, animar) {
+    $track.style.transition = animar ? 'transform .28s cubic-bezier(.2,.8,.2,1)' : 'none';
+    $track.style.transform = 'translate3d(calc(' + (-actual * 33.3333) + '% + ' + (dx || 0) + 'px),0,0)';
+  }
+  function ir(i, guardar, animar) {
+    i = Math.max(0, Math.min(2, i));
+    actual = i;
+    tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i); });
+    panels.forEach(function (p, k) { p.classList.toggle('on', k === i); p.setAttribute('aria-hidden', k !== i); });
+    $pager.classList.add('moving');
+    mover(0, animar);
+    clearTimeout(finTimer);
+    finTimer = setTimeout(function () { $pager.classList.remove('moving'); }, animar ? 320 : 0);
+    if (guardar) {
+      try { history.replaceState(null, '', location.pathname + location.search + HASHES[i]); } catch (_) {}
+      window.scrollTo(0, 0);
+    }
+  }
+  tabs.forEach(function (t, k) { t.addEventListener('click', function () { ir(k, true, true); }); });
+
+  // Arrastre horizontal con el dedo
+  var arr = null, hizoArrastre = false;
+  $pager.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest('.menu')) return;
+    arr = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), dx: 0, activo: false };
+  });
+  $pager.addEventListener('pointermove', function (e) {
+    if (!arr || e.pointerId !== arr.id) return;
+    var dx = e.clientX - arr.x, dy = e.clientY - arr.y;
+    if (!arr.activo) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return; // aún no es un gesto horizontal
+      arr.activo = true; hizoArrastre = true;
+      clearTimeout(finTimer); $pager.classList.add('moving');
+      try { $pager.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    // un poco de resistencia en los bordes
+    if ((actual === 0 && dx > 0) || (actual === 2 && dx < 0)) dx *= 0.3;
+    arr.dx = dx;
+    mover(dx, false);
+  });
+  function soltar(e) {
+    if (!arr || e.pointerId !== arr.id) return;
+    var a = arr; arr = null;
+    if (!a.activo) return;
+    var w = $pager.clientWidth, v = a.dx / Math.max(1, Date.now() - a.t); // px por ms
+    var destino = actual;
+    if (a.dx < -w * 0.2 || v < -0.5) destino = actual + 1;
+    else if (a.dx > w * 0.2 || v > 0.5) destino = actual - 1;
+    ir(destino, destino !== actual, true);
+    setTimeout(function () { hizoArrastre = false; }, 50);
+  }
+  $pager.addEventListener('pointerup', soltar);
+  $pager.addEventListener('pointercancel', soltar);
+  // Tras arrastrar no debe abrirse el enlace sobre el que terminó el dedo
+  $pager.addEventListener('click', function (e) {
+    if (hizoArrastre) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  window.addEventListener('resize', function () { mover(0, false); });
+
+  // ---- Menú de orden (uno por pestaña, comparten el mismo orden) ----
+  var $menus = [].slice.call(document.querySelectorAll('.menu'));
+  function pintarMenu() {
+    $menus.forEach(function (m) {
+      m.textContent = '';
+      ORDENES.forEach(function (o) {
+        var b = document.createElement('button'); b.type = 'button'; b.dataset.v = o[0];
+        b.textContent = (o[0] === orden ? '\u2714 ' : '') + o[1]; m.appendChild(b);
+      });
+    });
+  }
+  function cerrarMenus() {
+    $menus.forEach(function (m) { m.hidden = true; });
+    [].forEach.call(document.querySelectorAll('.orden-btn'), function (b) { b.setAttribute('aria-expanded', 'false'); });
+  }
+  [].forEach.call(document.querySelectorAll('.orden-btn'), function (btn) {
+    var m = btn.parentNode.querySelector('.menu');
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var abrir = m.hidden; cerrarMenus();
+      m.hidden = !abrir; btn.setAttribute('aria-expanded', abrir);
+    });
+    m.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      orden = b.dataset.v; pintarMenu(); cerrarMenus(); pintarTodo();
+    });
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.menu')) cerrarMenus(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarMenus(); });
+
+  // ---- Buscador integrado (sustituye a buscar.html) ----
+  var $q = document.getElementById('q'), $res = document.getElementById('resultados');
+  var $resGrid = document.getElementById('resGrid'), $resTitulo = document.getElementById('resTitulo');
+  var busqTimer;
+  function norm(t) {
+    return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  datos.forEach(function (d) { d.n = norm(d.titulo); });
+
+  function buscar() {
+    var q = norm($q.value);
+    $resGrid.textContent = '';
+    if (!q) { $resTitulo.textContent = 'Escribe el nombre de un anime o película'; return; }
+    var palabras = q.split(' ');
+    var hallados = datos.filter(function (d) {
+      return palabras.every(function (w) { return d.n.indexOf(w) !== -1; });
+    }).sort(function (a, b) {
+      var pa = a.n.indexOf(q) === 0 ? 0 : 1, pb = b.n.indexOf(q) === 0 ? 0 : 1;   // primero los que empiezan igual
+      return pa - pb || a.titulo.localeCompare(b.titulo, 'es');
+    });
+    if (!hallados.length) {
+      $resTitulo.textContent = window.__sinCatalogo ? 'No se pudo cargar el catálogo.' : 'No encontramos resultados para \u201c' + $q.value.trim() + '\u201d';
+      return;
+    }
+    $resTitulo.textContent = hallados.length + (hallados.length === 1 ? ' resultado' : ' resultados');
+    hallados.forEach(function (it, i) { $resGrid.appendChild(tarjeta(it, i)); });
+  }
+  function abrirBusq() {
+    document.body.classList.add('buscando'); $res.hidden = false;
+    window.scrollTo(0, 0); buscar();
+    setTimeout(function () { try { $q.focus(); } catch (_) {} }, 120);
+  }
+  function cerrarBusq() {
+    document.body.classList.remove('buscando'); $res.hidden = true;
+    $q.value = ''; $q.blur(); $resGrid.textContent = '';
+    try { if (location.hash === '#buscar') history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+    mover(0, false);
+  }
+  document.getElementById('abrirBusq').addEventListener('click', abrirBusq);
+  document.getElementById('cerrarBusq').addEventListener('click', cerrarBusq);
+  document.getElementById('buscador').addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(busqTimer); buscar(); $q.blur(); });
+  $q.addEventListener('input', function () { clearTimeout(busqTimer); busqTimer = setTimeout(buscar, 120); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('buscando')) cerrarBusq(); });
+
+  // Foto de perfil guardada
+  try { var p = localStorage.getItem('profileImage'); if (p) document.getElementById('footerIconImg').src = p; } catch (_) {}
+
+  pintarMenu(); pintarTodo(); pintarCats();
+  ir(location.hash === '#categorias' ? 2 : location.hash === '#peliculas' ? 1 : 0, false, false);
+  if (location.hash === '#buscar') abrirBusq();   // permite enlazar a explorar.html#buscar desde otras páginas
+})();
+</script>
+</body>
+</html>
