@@ -765,6 +765,29 @@ html.cv-sheet-open { overscroll-behavior: none; }
   background: linear-gradient(135deg, #8b5cf6, #ec4899); border-radius: 50%;
 }
   </style>
+  <!-- Protección: si no hay sesión iniciada, manda a login.html -->
+  <style>html.auth-pending body { visibility: hidden; }</style>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script>
+  (function () {
+    document.documentElement.classList.add('auth-pending');
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp({
+          apiKey: "AIzaSyDQNiwFaKBk9ajgFOYEyQhAM5pHHcq1d40",
+          authDomain: "animebox-99319.firebaseapp.com",
+          projectId: "animebox-99319",
+          appId: "1:969627577522:web:f26a2d7ec16929e48fadab"
+        });
+      }
+      firebase.auth().onAuthStateChanged(function (u) {
+        if (u) document.documentElement.classList.remove('auth-pending');
+        else location.replace('login.html');
+      });
+    } catch (e) { location.replace('login.html'); }
+  })();
+  </script>
 </head>
 
 <body>
